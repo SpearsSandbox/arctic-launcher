@@ -49,7 +49,19 @@
    "banner": {
     "sha256": "d48acbf4e97e6c7fca164f9f9198338f8ccb5fe4132995acc2470c29a51515b0",
     "url": "https://raw.githubusercontent.com/Subzeroshk/arctic-launcher/catalog/banners/dawg-fight-d48acbf4e97e.jpg"
-   }
+   },
+   "updates": [
+    {
+     "version": "0.2.0",
+     "notes": "Version 0.2.0. No gameplay changes, just the first automatic update through Arctic.",
+     "published": "2026-12-26T23:14:47+00:00"
+    },
+    {
+     "version": "0.1.0",
+     "notes": "First release on Arctic Launcher.",
+     "published": "2026-12-26T22:54:37+00:00"
+    }
+   ]
   },
   {
    "id": "do-not-fold",
