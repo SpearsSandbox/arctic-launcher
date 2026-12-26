@@ -322,8 +322,21 @@ def setup(args):
     print(f"In the game's GitHub repo, add a secret named HUB_TOKEN that can write to {hub_repo()}.")
 
 
+def require_write_access(repo):
+    """Asks to create a branch that already exists. GitHub refuses, but how it refuses shows whether we may write."""
+    branch = gh("api", f"repos/{repo}/git/ref/heads/catalog", "--jq", ".object.sha")
+    if branch.returncode:
+        return  # nothing published yet
+    probe = gh("api", f"repos/{repo}/git/refs", "--input", "-",
+               body={"ref": "refs/heads/catalog", "sha": branch.stdout.strip()})
+    if "already exists" not in probe.stdout + probe.stderr:
+        fail(f"the token can't write to {repo}. It needs Contents set to Read and write.\n{probe.stderr}")
+    print(f"The token can write to {repo}.")
+
+
 def check(args):
     version = version_of(args.project)
+    require_write_access(hub_repo())
     catalog, _ = read_catalog(hub_repo())
     entries = [catalog.get("launcher") or {}] + catalog.get("games", [])
     current = next((e["version"] for e in entries if e.get("id") == game_id(args.project)), None)
