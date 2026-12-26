@@ -1,0 +1,51 @@
+# Arctic Launcher
+
+Installs, updates and launches my games, and tracks playtime. For Windows and Linux.
+
+## Download
+
+- **Windows:** [ArcticLauncher.exe](https://github.com/Subzeroshk/arctic-launcher/releases/latest/download/ArcticLauncher.exe).
+  Windows may say it doesn't recognise the app, because it isn't signed. Choose More info, then Run anyway.
+- **Linux:** [ArcticLauncher.AppImage](https://github.com/Subzeroshk/arctic-launcher/releases/latest/download/ArcticLauncher.AppImage).
+  Allow it to run as a program first (file properties, or `chmod +x`).
+
+It's a single file. Put it in a folder of its own that you can write to, like one in Documents, so it can update itself.
+
+## Your data
+
+Games, stats and settings are in `%APPDATA%\Arctic` on Windows and `~/.local/share/Arctic` on Linux.
+`sessions.jsonl` has one line per play session. Stats stay on your computer; nothing is sent anywhere.
+
+---
+
+## Releasing a new version of a game
+
+1. In Godot, raise the version in Project Settings > Application > Config > Version (turn on Advanced Settings to see it).
+2. Commit, and push to `main`. The commit message becomes "What's new" in the launcher.
+
+GitHub builds the game for Windows and Linux, checks that the Linux build starts, and releases both. Pushing without
+changing the version releases nothing. The launcher itself works the same way.
+
+## Adding another game
+
+1. `python tools/publish.py setup "C:/path/to/Game"`, then commit what it added.
+2. Put the game in its own GitHub repo. It can be private.
+3. Add a secret named `HUB_TOKEN` to that repo: a fine-grained token limited to the `arctic-launcher` repo, with
+   read and write access to Contents. The same token works for every game.
+
+To release from your own computer instead, run `python tools/publish.py publish "C:/path/to/Game"`.
+
+## How it fits together
+
+- This repo holds the launcher, and every game's builds as [releases](https://github.com/Subzeroshk/arctic-launcher/releases).
+- The list the launcher reads is `catalog.json` on the `catalog` branch. To take a game off the list, remove its entry there.
+- `tools/publish.py` does the building and releasing, both on GitHub and on your computer. Building needs Godot 4.8 and
+  its export templates.
+
+## Tests
+
+    python tests/run_tests.py
+    python tools/publish.py build . --only windows
+    python tests/self_update_test.py export/windows/ArcticLauncher.exe
+
+Made with [Godot Engine](https://godotengine.org) ([licence](tools/godot_license.txt)).
