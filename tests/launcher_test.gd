@@ -106,6 +106,16 @@ func _test_updates() -> void:
 	root.add_child(updater)
 	var error := await updater.refresh()
 	check("reads the catalog", error == "" and not _entry("test-game").is_empty(), error)
+	var game := _entry("test-game")
+	check("has the long description", game.get("about") == "The long description.", game.get("about"))
+	for i in 100:
+		if FileAccess.file_exists(updater.banner_path(game)):
+			break
+		await create_timer(0.05).timeout
+	check("downloads the banner", FileAccess.file_exists(updater.banner_path(game)))
+	await create_timer(0.3).timeout
+	check("refuses a changed banner", not FileAccess.file_exists(updater.banner_path(_entry("bad-banner"))))
+	check("ignores a banner from an unsafe address", updater.banner_path({"banner": {"url": "http://x.com/a.jpg", "sha256": "ab"}}) == "")
 	check("drops an entry with a bad id", library.catalog.games.all(func(g): return not g.id.contains(".")))
 	await _install("test-game")
 	var v1 := library.install_dir("test-game", "1.0.0")
@@ -133,6 +143,7 @@ func _test_updates() -> void:
 	await http.request_completed
 	await updater.refresh()
 	check("sees the update", _entry("test-game").version == "2.0.0" and library.installed_version("test-game") == "1.0.0")
+	check("keeps the update history", _entry("test-game").updates.map(func(u): return u.version) == ["2.0.0", "1.0.0"], _entry("test-game").get("updates"))
 	await _install("test-game")
 	check("updates", last_error == "" and library.installed_version("test-game") == "2.0.0", last_error)
 	check("removes the old version", not DirAccess.dir_exists_absolute(v1))

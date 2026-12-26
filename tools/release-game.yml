@@ -34,6 +34,8 @@ jobs:
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::error::Add the HUB_TOKEN secret to this repo first. See the launcher's README."; exit 1; fi
           python3 launcher/tools/publish.py check game
+      - name: Update the game's page
+        run: python3 launcher/tools/publish.py page game
       - id: godot
         if: steps.check.outputs.new == 'true'
         uses: actions/cache@v6

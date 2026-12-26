@@ -5,6 +5,7 @@ extends Node
 signal catalog_changed
 signal progress(id: String, ratio: float)
 signal installed(id: String)
+signal banner_ready(id: String)
 signal failed(id: String, message: String)
 
 const LAUNCHER_ID := "arctic-launcher"
@@ -64,7 +65,50 @@ func refresh() -> String:
 	library.catalog = data
 	Paths.write_json(Paths.of("catalog.json"), data)
 	catalog_changed.emit()
+	_fetch_banners()
 	return ""
+
+
+## Where a game's banner is, or will be once it's downloaded. "" when it has none.
+func banner_path(game: Dictionary) -> String:
+	if game.get("banner_file", "") != "":
+		return game.banner_file
+	var banner: Variant = game.get("banner")
+	if not banner is Dictionary or not str(banner.get("sha256", "")).is_valid_hex_number() \
+			or not _allowed_url(str(banner.get("url", ""))):
+		return ""
+	return Paths.of("banners/%s.jpg" % banner.sha256)
+
+
+func _fetch_banners() -> void:
+	DirAccess.make_dir_recursive_absolute(Paths.of("banners"))
+	for game in library.catalog.games:
+		var path := banner_path(game)
+		if path == "" or FileAccess.file_exists(path):
+			continue
+		var http := HTTPRequest.new()
+		http.timeout = 30.0
+		http.body_size_limit = 8 * 1024 * 1024
+		add_child(http)
+		if http.request(game.banner.url) == OK:
+			var response: Array = await http.request_completed
+			if response[0] == HTTPRequest.RESULT_SUCCESS and response[1] == 200:
+				_save_banner(path, response[3], game.banner.sha256)
+				banner_ready.emit(game.id)
+		http.queue_free()
+
+
+static func _save_banner(path: String, bytes: PackedByteArray, sha256: String) -> void:
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(bytes)
+	if hash.finish().hex_encode() != sha256:
+		push_warning("A banner doesn't match what was published, so it was skipped.")
+		return
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file:
+		file.store_buffer(bytes)
+		file.close()
 
 
 func install(entry: Dictionary) -> void:

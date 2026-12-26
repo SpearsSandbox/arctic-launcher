@@ -3,8 +3,10 @@
   python tools/publish.py setup   "C:/path/to/Game"   add export presets, a version and a release workflow
   python tools/publish.py build   "C:/path/to/Game"   build into the game's export folder and try the result
   python tools/publish.py publish "C:/path/to/Game"   build, release on GitHub and list it in the catalog
+  python tools/publish.py page    "C:/path/to/Game"   update its banner and description, without a new version
   python tools/publish.py check   "C:/path/to/Game"   say whether config/version is newer than what's out
 
+A game's page comes from its store folder: store/banner.jpg (about 1920 x 720) and store/description.txt.
 The version is config/version in project.godot (Project Settings > Application > Config > Version).
 Releases go on the launcher's repo ("hub_repo" in launcher_config.json). The catalog the launcher reads is
 catalog.json on that repo's "catalog" branch.
@@ -29,6 +31,8 @@ HERE = Path(__file__).resolve().parent
 LAUNCHER = HERE.parent
 LAUNCHER_ID = "arctic-launcher"
 PRESETS = {"windows": "Windows Desktop", "linux": "Linux"}
+MAX_UPDATES = 20
+PAGE_KEYS = ("description", "about", "banner", "icon_svg", "icon_png")
 HOST = "windows" if os.name == "nt" else "linux"
 
 
@@ -164,7 +168,7 @@ def make_appimage(project, program, appimage):
         root = Path(temp) / "AppDir"
         (root / "usr/bin").mkdir(parents=True)
         shutil.move(program, root / "usr/bin" / program.name)
-        shutil.copy(project / "icon.svg", root / f"{LAUNCHER_ID}.svg")
+        shutil.copy(project / "icon.png", root / f"{LAUNCHER_ID}.png")
         (root / f"{LAUNCHER_ID}.desktop").write_text(
             f"[Desktop Entry]\nType=Application\nName={name}\nExec={program.name}\nIcon={LAUNCHER_ID}\nCategories=Game;\n")
         (root / "AppRun").write_text(f'#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/{program.name}" "$@"\n')
@@ -209,18 +213,55 @@ def icon_fields(project):
     return {"icon_png": base64.b64encode(path.read_bytes()).decode()} if path.suffix == ".png" else {}
 
 
+def page_fields(project):
+    """What the game's page shows besides its updates. The banner's address is added when it's uploaded."""
+    fields = {"description": project_setting(project, "config/description"), **icon_fields(project)}
+    about = project / "store/description.txt"
+    if about.is_file():
+        fields["about"] = about.read_text("utf-8").strip()
+    banner = project / "store/banner.jpg"
+    if banner.is_file():
+        if banner.stat().st_size > 4_000_000:
+            fail("store/banner.jpg is over 4 MB. Save it smaller; about 1920 x 720 is plenty.")
+        fields["banner"] = {"sha256": hashlib.sha256(banner.read_bytes()).hexdigest()}
+    return fields
+
+
+def banner_name(entry):
+    return f'banners/{entry["id"]}-{entry["banner"]["sha256"][:12]}.jpg'
+
+
 def merge(catalog, entry):
     if entry["id"] == LAUNCHER_ID:
         catalog["launcher"] = entry
     else:
-        catalog["games"] = [g for g in catalog.get("games", []) if g["id"] != entry["id"]] + [entry]
+        games = catalog.get("games", [])
+        old = next((g for g in games if g["id"] == entry["id"]), {})
+        history = old.get("updates") or ([{k: old.get(k, "") for k in ("version", "notes", "published")}] if old else [])
+        this = {k: entry[k] for k in ("version", "notes", "published")}
+        entry["updates"] = ([this] + [u for u in history if u["version"] != entry["version"]])[:MAX_UPDATES]
+        catalog["games"] = [g for g in games if g["id"] != entry["id"]] + [entry]
         catalog["games"].sort(key=lambda g: g["name"].lower())
     catalog.setdefault("games", [])
     return catalog
 
 
-def publish_local(folder, base_url, files, entry):
+def with_page(catalog, id, fields):
+    """The catalog with one game's page replaced, or None when that changes nothing."""
+    games = catalog.get("games", [])
+    old = next((g for g in games if g["id"] == id), None)
+    if old is None:
+        return None
+    new = {k: v for k, v in old.items() if k not in PAGE_KEYS} | fields
+    return None if new == old else {**catalog, "games": [new if g is old else g for g in games]}
+
+
+def publish_local(folder, base_url, project, files, entry):
     folder.mkdir(parents=True, exist_ok=True)
+    if "banner" in entry:
+        (folder / "banners").mkdir(exist_ok=True)
+        shutil.copy(project / "store/banner.jpg", folder / banner_name(entry))
+        entry["banner"]["url"] = f"{base_url}/{banner_name(entry)}"
     for system, file in files.items():
         shutil.copy(file, folder / file.name)
         entry["builds"][system]["url"] = f"{base_url}/{quote(file.name)}"
@@ -256,7 +297,7 @@ def read_catalog(repo):
     return json.loads(base64.b64decode(data["content"])), data["sha"]
 
 
-def publish_github(repo, files, entry):
+def publish_github(repo, project, files, entry):
     ensure_catalog_branch(repo)
     tag = f'{entry["id"]}-{entry["version"]}'
     paths = [str(f) for f in files.values()]
@@ -271,18 +312,44 @@ def publish_github(repo, files, entry):
     for system, file in files.items():
         entry["builds"][system]["url"] = f"https://github.com/{repo}/releases/download/{tag}/{quote(file.name)}"
     # The catalog changes last, so players never see a build that isn't there yet.
+    upload_banner(repo, project, entry)
+    save_catalog(repo, f'{entry["name"]} {entry["version"]}', lambda catalog: merge(catalog, dict(entry)))
+
+
+def upload_banner(repo, project, entry):
+    """Banners live next to the catalog. A changed picture gets a new name, so nobody sees a stale copy."""
+    if "banner" not in entry:
+        return
+    name = banner_name(entry)
+    entry["banner"]["url"] = f"https://raw.githubusercontent.com/{repo}/catalog/{name}"
+    if gh("api", f"repos/{repo}/contents/{name}?ref=catalog", "--jq", ".sha").returncode == 0:
+        return
+    body = {"message": f'Banner for {entry["id"]}', "branch": "catalog",
+            "content": base64.b64encode((project / "store/banner.jpg").read_bytes()).decode()}
+    for attempt in range(5):
+        saved = gh("api", "-X", "PUT", f"repos/{repo}/contents/{name}", "--input", "-", body=body)
+        if saved.returncode == 0:
+            return
+        time.sleep(1 + attempt)  # another game published at the same moment
+    fail(f"the banner couldn't be uploaded.\n{saved.stderr}")
+
+
+def save_catalog(repo, message, change):
+    """Applies `change` to the newest catalog. Returns False when there was nothing to change."""
     for attempt in range(5):
         catalog, sha = read_catalog(repo)
-        content = json.dumps(merge(catalog, dict(entry)), indent=1).encode()
-        body = {"message": f'{entry["name"]} {entry["version"]}', "branch": "catalog",
-                "content": base64.b64encode(content).decode()}
+        changed = change(catalog)
+        if changed is None:
+            return False
+        body = {"message": message, "branch": "catalog",
+                "content": base64.b64encode(json.dumps(changed, indent=1).encode()).decode()}
         if sha:
             body["sha"] = sha
         saved = gh("api", "-X", "PUT", f"repos/{repo}/contents/catalog.json", "--input", "-", body=body)
         if saved.returncode == 0:
-            return
+            return True
         time.sleep(1 + attempt)  # another game published at the same moment
-    fail(f"the build is uploaded, but the catalog couldn't be updated.\n{saved.stderr}")
+    fail(f"the catalog couldn't be updated.\n{saved.stderr}")
 
 
 def hub_repo():
@@ -314,6 +381,12 @@ def setup(args):
         print("Updated .gitignore")
     if project == LAUNCHER:
         return
+    store = project / "store"
+    if not store.exists():
+        store.mkdir()
+        (store / ".gdignore").touch()  # keeps Godot from importing it into the game
+        (store / "description.txt").write_text(project_setting(project, "config/description") + "\n", "utf-8")
+        print("Added store/description.txt. Put a picture about 1920 x 720 next to it as banner.jpg.")
     workflow = project / ".github/workflows/release.yml"
     if not workflow.exists():
         workflow.parent.mkdir(parents=True, exist_ok=True)
@@ -345,6 +418,19 @@ def check(args):
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"new={str(is_new).lower()}\n")
+
+
+def page(args):
+    """Shows a new banner, description or icon without releasing a new version."""
+    repo, id = hub_repo(), game_id(args.project)
+    if not any(g["id"] == id for g in read_catalog(repo)[0].get("games", [])):
+        print("The game isn't out yet. Its page goes up with the first release.")
+        return
+    entry = {"id": id, **page_fields(args.project)}
+    upload_banner(repo, args.project, entry)
+    del entry["id"]
+    changed = save_catalog(repo, f"Page for {id}", lambda catalog: with_page(catalog, id, entry))
+    print("Updated the game's page." if changed else "The game's page is already up to date.")
 
 
 def build_command(args):
@@ -384,14 +470,13 @@ def publish(args):
         if notes is None:
             notes = run(["git", "-C", project, "log", "-1", "--format=%B"]).stdout.strip()
             notes = re.sub(r"^(Co-Authored-By|Signed-off-by):.*\n?", "", notes, flags=re.M | re.I).strip()
-        entry = {"id": game_id(project), "name": name, "description": project_setting(project, "config/description"),
-                 "version": version, "notes": notes, "builds": builds,
-                 "published": datetime.now(timezone.utc).isoformat(timespec="seconds"), **icon_fields(project)}
+        entry = {"id": game_id(project), "name": name, "version": version, "notes": notes, "builds": builds,
+                 "published": datetime.now(timezone.utc).isoformat(timespec="seconds"), **page_fields(project)}
         print(f"Uploading {sum(b['size'] for b in builds.values()) / 1048576:.0f} MB...")
         if args.local:
-            publish_local(args.local.resolve(), args.base_url, files, entry)
+            publish_local(args.local.resolve(), args.base_url, project, files, entry)
         else:
-            publish_github(hub_repo(), files, entry)
+            publish_github(hub_repo(), project, files, entry)
     print(f"Released {name} {version} for {' and '.join(files)}.")
 
 
@@ -404,7 +489,7 @@ def project_path(text):
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 commands = parser.add_subparsers(required=True)
-for command, action in (("setup", setup), ("check", check), ("build", build_command), ("publish", publish)):
+for command, action in (("setup", setup), ("check", check), ("page", page), ("build", build_command), ("publish", publish)):
     p = commands.add_parser(command)
     p.add_argument("project", type=project_path)
     p.set_defaults(run=action)

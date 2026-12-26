@@ -16,6 +16,24 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools"))
 import publish as tool
 
+
+def check_page(entry):
+    """Changing only a game's page keeps its release and update history."""
+    catalog = {"games": [entry]}
+    fields = {k: v for k, v in entry.items() if k in tool.PAGE_KEYS}
+    checks = {
+        "an unchanged page isn't saved again": tool.with_page(catalog, entry["id"], fields) is None,
+        "a page can't go up before its game": tool.with_page(catalog, "nope", fields) is None,
+    }
+    changed = tool.with_page(catalog, entry["id"], {"about": "New words"})["games"][0]
+    checks["a page change leaves the release alone"] = changed["about"] == "New words" and "banner" not in changed \
+        and all(changed[k] == entry[k] for k in ("version", "builds", "updates"))
+    for name, ok in checks.items():
+        print("PASS " if ok else "FAIL ", name)
+    if not all(checks.values()):
+        sys.exit(1)
+
+
 godot = tool.find_godot(sys.argv[1] if len(sys.argv) > 1 else None)
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     temp = Path(temp)
@@ -26,6 +44,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     shutil.copy("C:/Windows/System32/whoami.exe" if tool.HOST == "windows" else "/usr/bin/true",
                 build / tool.HOST / ("TestGame.exe" if tool.HOST == "windows" else "TestGame.x86_64"))
     (build / tool.HOST / "data/level.txt").write_text("level")
+
+    (game / "store").mkdir()
+    (game / "store/description.txt").write_text("The long description.\n")
+    shutil.copy(ROOT / "tests/banner.jpg", game / "store/banner.jpg")
 
     def publish(version):
         (game / "project.godot").write_text(
@@ -64,9 +86,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         variant("sneaky", url=f"{base}/sneaky.zip", sha256=sneaky),
         variant("gone", url=f"{base}/gone.zip"),
         variant("../evil"),
+        {**variant("bad-banner"), "banner": {**good["banner"], "sha256": "0" * 64}},
         {**good, "id": "other-system", "builds": {"amiga": good["builds"][tool.HOST]}},
     ]
     (site / "catalog.json").write_text(json.dumps(catalog))
+    check_page(good)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     # The two halves don't share anything, so they run side by side.
     parts = []

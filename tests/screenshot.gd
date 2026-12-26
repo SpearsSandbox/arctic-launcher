@@ -4,7 +4,7 @@ extends SceneTree
 func _initialize() -> void:
 	# The launcher only draws when something changes, which would leave this waiting.
 	OS.low_processor_usage_mode = false
-	create_timer(20.0).timeout.connect(quit.bind(1))
+	create_timer(25.0).timeout.connect(quit.bind(1))
 	_run.call_deferred()
 
 
@@ -15,16 +15,18 @@ func _run() -> void:
 			out = arg.trim_prefix("--out=")
 	var main: Control = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
-	await _save(out + "/1-game.png")
-	main.library.settings.godot_path = ""
-	main._select(main.library.all().back().id)
-	await _save(out + "/2-other.png")
-	main._select(main.log.sessions.back().id)
-	await _save(out + "/5-stats.png")
+	await create_timer(1.5).timeout
+	for game in main.library.all():
+		main._select(game.id)
+		await _save("%s/game-%s.png" % [out, game.id.replace(":", "-")])
+	main._select(main.log.sessions.back().id if main.log.sessions.size() > 0 else main.selected)
+	main._show_stats(true)
+	await create_timer(0.5).timeout
+	await _save(out + "/stats.png")
 	main._show_add()
-	await _save(out + "/3-add.png")
+	await _save(out + "/add.png")
 	main._show_settings()
-	await _save(out + "/4-settings.png")
+	await _save(out + "/settings.png")
 	quit()
 
 

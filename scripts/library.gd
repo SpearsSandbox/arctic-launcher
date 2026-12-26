@@ -136,11 +136,15 @@ static func project_info(dir: String) -> Dictionary:
 	if not FileAccess.file_exists(file) or config.load(file) != OK:
 		return {}
 	var icon: String = config.get_value("application", "config/icon", "")
+	var store := dir.path_join("store")
+	var about := store.path_join("description.txt")
 	var features: PackedStringArray = config.get_value("application", "config/features", PackedStringArray())
 	return {
 		"name": config.get_value("application", "config/name", dir.get_file()),
 		"description": config.get_value("application", "config/description", ""),
 		"version": config.get_value("application", "config/version", ""),
 		"icon": dir.path_join(icon.trim_prefix("res://")) if icon.begins_with("res://") else "",
+		"about": FileAccess.get_file_as_string(about).strip_edges() if FileAccess.file_exists(about) else "",
+		"banner_file": store.path_join("banner.jpg"),
 		"engine": features[0] if features.size() > 0 else "?",
 	}

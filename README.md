@@ -1,3 +1,5 @@
+<img src="icon.png" width="96" alt="">
+
 # Arctic Launcher
 
 Installs, updates and launches my games, and tracks playtime. For Windows and Linux.
@@ -25,6 +27,16 @@ Games, stats and settings are in `%APPDATA%\Arctic` on Windows and `~/.local/sha
 
 GitHub builds the game for Windows and Linux, checks that the Linux build starts, and releases both. Pushing without
 changing the version releases nothing. The launcher itself works the same way.
+
+## Changing a game's page
+
+Each game has a `store` folder:
+
+- `banner.jpg` is the picture at the top, about 1920 x 720. The bottom edge is covered by the ridge, and wide or
+  narrow windows trim the sides or the top, so keep the important part in the middle.
+- `description.txt` is the text under the title. A blank line starts a new paragraph.
+
+Push to `main` and the page updates. It doesn't need a new version.
 
 ## Adding another game
 
