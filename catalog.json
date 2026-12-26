@@ -68,6 +68,29 @@
    },
    "published": "2026-12-26T22:53:39+00:00",
    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><rect width=\"128\" height=\"128\" rx=\"14\" fill=\"#efe4cc\"/><path d=\"M18 30h92v68H18z\" fill=\"#fff8e8\" stroke=\"#3a2440\" stroke-width=\"5\"/><path d=\"M18 30l46 40 46-40\" fill=\"#ff6f61\" stroke=\"#3a2440\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M64 70v28\" stroke=\"#3a2440\" stroke-width=\"4\" stroke-dasharray=\"7 5\"/></svg>\n"
+  },
+  {
+   "id": "sparks-sparkles",
+   "name": "Sparks & Sparkles",
+   "description": "A goofy 4th of July first person shooter where every weapon is a firework.",
+   "version": "0.1.0",
+   "notes": "First release on Arctic Launcher.",
+   "builds": {
+    "windows": {
+     "exe": "SparksSparkles.exe",
+     "sha256": "d665189610ee28fc4aff007e58bdfd1fdad5eb6883a987ed03e0f42b4d7eeed1",
+     "size": 45081633,
+     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/sparks-sparkles-0.1.0/SparksSparkles-0.1.0-windows.zip"
+    },
+    "linux": {
+     "exe": "SparksSparkles.x86_64",
+     "sha256": "0ad41ff00e3ce4c1a207194aaddde5df64734e8c040958674cb315048a4b1b37",
+     "size": 37952601,
+     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/sparks-sparkles-0.1.0/SparksSparkles-0.1.0-linux.zip"
+    }
+   },
+   "published": "2026-12-26T22:53:45+00:00",
+   "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 128 128\"><rect width=\"128\" height=\"128\" rx=\"26\" fill=\"#231a4d\"/><g stroke-linecap=\"round\" stroke-width=\"8\"><g stroke=\"#ff4d5a\"><path d=\"M64 38V14\"/><path d=\"M64 90v24\"/></g><g stroke=\"#ffc93c\"><path d=\"M82 46l18-18\"/><path d=\"M46 82l-18 18\"/></g><g stroke=\"#4fa3ff\"><path d=\"M90 64h24\"/><path d=\"M38 64H14\"/></g><g stroke=\"#ff7ac6\"><path d=\"M82 82l18 18\"/><path d=\"M46 46L28 28\"/></g></g><path d=\"M64 44l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z\" fill=\"#fff3d6\"/></svg>\n"
   }
  ]
 }
