@@ -1,0 +1,26 @@
+{
+ "launcher": {
+  "id": "arctic-launcher",
+  "name": "Arctic Launcher",
+  "description": "Launches, updates and tracks playtime for my games.",
+  "version": "0.1.0",
+  "notes": "First release: install, update and play games, with playtime stats.",
+  "builds": {
+   "windows": {
+    "exe": "ArcticLauncher.exe",
+    "sha256": "6d88c2e71256e86313ed7fb61fdd42f621de6ce97e1d7a2fb54a17b20d9a0718",
+    "size": 104480208,
+    "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/arctic-launcher-0.1.0/ArcticLauncher.exe"
+   },
+   "linux": {
+    "exe": "ArcticLauncher.AppImage",
+    "sha256": "d387281c8a02b535319f228f323eac11ef799499a9c31b5d60dd3fa6c354f78a",
+    "size": 28334584,
+    "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/arctic-launcher-0.1.0/ArcticLauncher.AppImage"
+   }
+  },
+  "published": "2026-12-26T22:53:16+00:00",
+  "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 128 128\"><rect width=\"128\" height=\"128\" rx=\"24\" fill=\"#5cc8ea\"/><path d=\"M0 80 H128 V104 A24 24 0 0 1 104 128 H24 A24 24 0 0 1 0 104 Z\" fill=\"#1c6d96\"/><path d=\"M26 80 L58 20 L76 44 L84 36 L104 80 Z\" fill=\"#eef5f8\"/><path d=\"M58 20 L76 44 L84 36 L104 80 H66 L54 54 Z\" fill=\"#b9dfec\"/><path d=\"M26 80 H104 L88 104 L66 116 L40 102 Z\" fill=\"#3f9cc2\"/></svg>\n"
+ },
+ "games": []
+}
