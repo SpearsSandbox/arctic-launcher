@@ -27,23 +27,23 @@
    "id": "dawg-fight",
    "name": "Dawg Fight",
    "description": "Cel-shaded jet combat over the city.",
-   "version": "0.1.0",
-   "notes": "First release on Arctic Launcher.",
+   "version": "0.2.0",
+   "notes": "Version 0.2.0. No gameplay changes, just the first automatic update through Arctic.",
    "builds": {
     "windows": {
      "exe": "DawgFight.exe",
-     "sha256": "24fafa95c8fac8fb8bc324eb2e28fb7128dd33a84a6c6c426fdca140b970bb86",
-     "size": 37929267,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/dawg-fight-0.1.0/DawgFight-0.1.0-windows.zip"
+     "sha256": "9bad774980fcde3550f37acbe01b0e82bf2d50042971b4b1ccdb063fb349f454",
+     "size": 37929269,
+     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/dawg-fight-0.2.0/DawgFight-0.2.0-windows.zip"
     },
     "linux": {
      "exe": "DawgFight.x86_64",
-     "sha256": "799393860086882d5fc1716122fe2beb9bc68a489b18bd32d16ea1ef2ff8d882",
-     "size": 30762991,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/dawg-fight-0.1.0/DawgFight-0.1.0-linux.zip"
+     "sha256": "ea1b6a154f3271bfbf918fda20212dc38924d1d44bad51fb45e9cd076badf842",
+     "size": 30762993,
+     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/dawg-fight-0.2.0/DawgFight-0.2.0-linux.zip"
     }
    },
-   "published": "2026-12-26T22:53:39+00:00",
+   "published": "2026-12-26T23:14:47+00:00",
    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 128 128\"><rect width=\"128\" height=\"128\" rx=\"24\" fill=\"#2f7fd6\"/><circle cx=\"64\" cy=\"64\" r=\"50\" fill=\"#ffd34d\"/><g stroke=\"#1b1f33\" stroke-width=\"5\" stroke-linejoin=\"round\"><path d=\"M30 34 L18 74 L38 78 Z\" fill=\"#7a4a2b\"/><path d=\"M98 34 L110 74 L90 78 Z\" fill=\"#7a4a2b\"/><path d=\"M34 40 Q64 16 94 40 L94 72 Q90 104 64 106 Q38 104 34 72 Z\" fill=\"#c98a4b\"/><ellipse cx=\"64\" cy=\"84\" rx=\"21\" ry=\"17\" fill=\"#f6e3c5\"/><path d=\"M34 42 H94 V60 Q80 68 64 58 Q48 68 34 60 Z\" fill=\"#39414f\"/><ellipse cx=\"64\" cy=\"77\" rx=\"8\" ry=\"6\" fill=\"#1b1f33\"/><path d=\"M64 83 V92\" fill=\"none\"/></g><path d=\"M40 47 h14 l-6 8 h-8z M72 47 h14 l-6 8 h-8z\" fill=\"#9fe3ff\"/></svg>\n"
   },
   {
