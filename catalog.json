@@ -82,7 +82,6 @@
   {
    "id": "sparks-sparkles",
    "name": "Sparks & Sparkles",
-   "description": "A goofy 4th of July first person shooter where every weapon is a firework.",
    "version": "0.1.0",
    "notes": "First release on Arctic Launcher.",
    "builds": {
@@ -100,7 +99,13 @@
     }
    },
    "published": "2026-12-26T22:53:45+00:00",
-   "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 128 128\"><rect width=\"128\" height=\"128\" rx=\"26\" fill=\"#231a4d\"/><g stroke-linecap=\"round\" stroke-width=\"8\"><g stroke=\"#ff4d5a\"><path d=\"M64 38V14\"/><path d=\"M64 90v24\"/></g><g stroke=\"#ffc93c\"><path d=\"M82 46l18-18\"/><path d=\"M46 82l-18 18\"/></g><g stroke=\"#4fa3ff\"><path d=\"M90 64h24\"/><path d=\"M38 64H14\"/></g><g stroke=\"#ff7ac6\"><path d=\"M82 82l18 18\"/><path d=\"M46 46L28 28\"/></g></g><path d=\"M64 44l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z\" fill=\"#fff3d6\"/></svg>\n"
+   "description": "A goofy 4th of July first person shooter where every weapon is a firework.",
+   "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 128 128\"><rect width=\"128\" height=\"128\" rx=\"26\" fill=\"#231a4d\"/><g stroke-linecap=\"round\" stroke-width=\"8\"><g stroke=\"#ff4d5a\"><path d=\"M64 38V14\"/><path d=\"M64 90v24\"/></g><g stroke=\"#ffc93c\"><path d=\"M82 46l18-18\"/><path d=\"M46 82l-18 18\"/></g><g stroke=\"#4fa3ff\"><path d=\"M90 64h24\"/><path d=\"M38 64H14\"/></g><g stroke=\"#ff7ac6\"><path d=\"M82 82l18 18\"/><path d=\"M46 46L28 28\"/></g></g><path d=\"M64 44l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z\" fill=\"#fff3d6\"/></svg>\n",
+   "about": "It's the 4th of July, and every weapon is a firework. Nobody gets hurt. You burst into confetti, and you come right back for more. Matches start at sunset and run until the sky is full of stars.\n\nTake on the bots across three maps and four modes. Steal the ribs off the other team's grill, push the wagon to the launch pad, or tape a rocket to a lawn chair and see where it takes you.",
+   "banner": {
+    "sha256": "666487db60f5eac400f068a436b7d52375b84d0c630f7983e22cb7f131961926",
+    "url": "https://raw.githubusercontent.com/Subzeroshk/arctic-launcher/catalog/banners/sparks-sparkles-666487db60f5.jpg"
+   }
   }
  ]
 }
