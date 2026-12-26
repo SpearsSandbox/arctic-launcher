@@ -54,7 +54,6 @@
   {
    "id": "do-not-fold",
    "name": "DO NOT FOLD",
-   "description": "A letter from Marit. A short, liminal folding puzzle.",
    "version": "0.1.0",
    "notes": "First release on Arctic Launcher.",
    "builds": {
@@ -72,7 +71,13 @@
     }
    },
    "published": "2026-12-26T22:53:39+00:00",
-   "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><rect width=\"128\" height=\"128\" rx=\"14\" fill=\"#efe4cc\"/><path d=\"M18 30h92v68H18z\" fill=\"#fff8e8\" stroke=\"#3a2440\" stroke-width=\"5\"/><path d=\"M18 30l46 40 46-40\" fill=\"#ff6f61\" stroke=\"#3a2440\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M64 70v28\" stroke=\"#3a2440\" stroke-width=\"4\" stroke-dasharray=\"7 5\"/></svg>\n"
+   "description": "A letter from Marit. A short, liminal folding puzzle.",
+   "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><rect width=\"128\" height=\"128\" rx=\"14\" fill=\"#efe4cc\"/><path d=\"M18 30h92v68H18z\" fill=\"#fff8e8\" stroke=\"#3a2440\" stroke-width=\"5\"/><path d=\"M18 30l46 40 46-40\" fill=\"#ff6f61\" stroke=\"#3a2440\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M64 70v28\" stroke=\"#3a2440\" stroke-width=\"4\" stroke-dasharray=\"7 5\"/></svg>\n",
+   "about": "A letter from your sister came in March. You were late for something, so you put it in the back of your atlas to read after. It is August now.\n\nA short first-person puzzle about places made of paper. Fold floors and hallways along their creases to find the way through. There is only one rule: if two edges touch, you can walk across them.",
+   "banner": {
+    "sha256": "0aae064acd57772df4e07020bb0e62f8e458aa2cc40b58ddc217291fe2707861",
+    "url": "https://raw.githubusercontent.com/Subzeroshk/arctic-launcher/catalog/banners/do-not-fold-0aae064acd57.jpg"
+   }
   },
   {
    "id": "sparks-sparkles",
