@@ -35,6 +35,7 @@ Each game has a `store` folder:
 - `banner.jpg` is the picture at the top, about 1920 x 720. The bottom edge is covered by the ridge, and wide or
   narrow windows trim the sides or the top, so keep the important part in the middle.
 - `description.txt` is the text under the title. A blank line starts a new paragraph.
+- `icon.png` is optional. Add a small copy, about 256 x 256, when the game's own icon is over 200 KB.
 
 Push to `main` and the page updates. It doesn't need a new version.
 

@@ -7,6 +7,7 @@
   python tools/publish.py check   "C:/path/to/Game"   say whether config/version is newer than what's out
 
 A game's page comes from its store folder: store/banner.jpg (about 1920 x 720) and store/description.txt.
+Its icon is the project's own, or store/icon.png if that's there.
 The version is config/version in project.godot (Project Settings > Application > Config > Version).
 Releases go on the launcher's repo ("hub_repo" in launcher_config.json). The catalog the launcher reads is
 catalog.json on that repo's "catalog" branch.
@@ -216,10 +217,15 @@ def zip_build(folder, program, archive):
 
 
 def icon_fields(project):
+    """The project's own icon, or store/icon.png when there is one. It travels inside the catalog, so it has to be small."""
     icon = project_setting(project, "config/icon")
-    path = project / icon.removeprefix("res://")
-    if not icon.startswith("res://") or not path.is_file() or path.stat().st_size > 200_000:
-        return {}
+    path = project / "store/icon.png"
+    if not path.is_file():
+        path = project / icon.removeprefix("res://")
+        if not icon.startswith("res://") or not path.is_file():
+            return {}
+    if path.stat().st_size > 200_000:
+        fail(f"{path.name} is over 200 KB. Save a smaller copy, about 256 x 256, as store/icon.png.")
     if path.suffix == ".svg":
         return {"icon_svg": path.read_text("utf-8")}
     return {"icon_png": base64.b64encode(path.read_bytes()).decode()} if path.suffix == ".png" else {}

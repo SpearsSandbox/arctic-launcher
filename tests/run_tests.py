@@ -30,6 +30,24 @@ def check_presets(temp):
         sys.exit(1)
 
 
+def check_icon(folder):
+    """A big project icon stops the release, unless the store folder has a small one."""
+    game = folder / "icons"
+    (game / "store").mkdir(parents=True)
+    (game / "project.godot").write_text('[application]\n\nconfig/icon="res://icon.png"\n', "utf-8")
+    (game / "icon.png").write_bytes(b"x" * 200_001)
+    try:
+        tool.icon_fields(game)
+        stopped = False
+    except SystemExit:
+        stopped = True
+    (game / "store/icon.png").write_bytes(b"small")
+    good = stopped and tool.icon_fields(game) == {"icon_png": "c21hbGw="}
+    print("PASS " if good else "FAIL ", "a big icon needs a small copy in the store folder")
+    if not good:
+        sys.exit(1)
+
+
 def check_page(entry):
     """Changing only a game's page keeps its release and update history."""
     catalog = {"games": [entry]}
@@ -54,6 +72,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     for folder in (game, build / tool.HOST / "data", data):
         folder.mkdir(parents=True)
     check_presets(temp)
+    check_icon(temp)
     # Any small program that starts and exits will do as the game.
     shutil.copy("C:/Windows/System32/whoami.exe" if tool.HOST == "windows" else "/usr/bin/true",
                 build / tool.HOST / ("TestGame.exe" if tool.HOST == "windows" else "TestGame.x86_64"))
