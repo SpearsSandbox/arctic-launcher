@@ -33,13 +33,13 @@
      "exe": "DawgFight.exe",
      "sha256": "9bad774980fcde3550f37acbe01b0e82bf2d50042971b4b1ccdb063fb349f454",
      "size": 37929269,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/dawg-fight-0.2.0/DawgFight-0.2.0-windows.zip"
+     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/9bad774980fcde35/9bad774980fcde35.zip"
     },
     "linux": {
      "exe": "DawgFight.x86_64",
      "sha256": "ea1b6a154f3271bfbf918fda20212dc38924d1d44bad51fb45e9cd076badf842",
      "size": 30762993,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/dawg-fight-0.2.0/DawgFight-0.2.0-linux.zip"
+     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/9bad774980fcde35/ea1b6a154f3271bf.zip"
     }
    },
    "published": "2026-12-26T23:14:47+00:00",
@@ -73,13 +73,13 @@
      "exe": "DONOTFOLD.exe",
      "sha256": "ddba76e918cce76ab3a9446efd77ec30fd635b1adb9ad4fc2327ab1b6687f388",
      "size": 50908459,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/do-not-fold-0.1.0/DONOTFOLD-0.1.0-windows.zip"
+     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/ddba76e918cce76a/ddba76e918cce76a.zip"
     },
     "linux": {
      "exe": "DONOTFOLD.x86_64",
      "sha256": "9592f24729916b135639a7667d6dac47453954e5616b1a9604a9b561e721066e",
      "size": 43741111,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/do-not-fold-0.1.0/DONOTFOLD-0.1.0-linux.zip"
+     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/ddba76e918cce76a/9592f24729916b13.zip"
     }
    },
    "published": "2026-12-26T22:53:39+00:00",
@@ -101,13 +101,13 @@
      "exe": "FinePrint.exe",
      "sha256": "b6923d90c91bd25baefdbb9af6f7a02dc9f94a81a614aa82909116910a611a5a",
      "size": 79153234,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/fine-print-0.2.2/FinePrint-0.2.2-windows.zip"
+     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/b6923d90c91bd25b/b6923d90c91bd25b.zip"
     },
     "linux": {
      "exe": "FinePrint.x86_64",
      "sha256": "7a2be0e4341e0234b657a1599b13fb8424066d535c786228eebac1b7e977160f",
      "size": 71906907,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/fine-print-0.2.2/FinePrint-0.2.2-linux.zip"
+     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/b6923d90c91bd25b/7a2be0e4341e0234.zip"
     }
    },
    "published": "2026-12-27T06:15:01+00:00",
@@ -141,13 +141,13 @@
      "exe": "PointBreak.exe",
      "sha256": "f670f3562a8c8fb6d20f0a55e7cf2d8dcff72a4a15bad94eb12e58c01d952344",
      "size": 430434430,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/point-break-2.6/PointBreak-2.6-windows.zip"
+     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/f670f3562a8c8fb6/f670f3562a8c8fb6.zip"
     },
     "linux": {
      "exe": "PointBreak.x86_64",
      "sha256": "54024a4acee6e1c9b378118ade79d2c2b3a113a6f1b4a97e95db0323ce759d38",
      "size": 423278888,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/point-break-2.6/PointBreak-2.6-linux.zip"
+     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/f670f3562a8c8fb6/54024a4acee6e1c9.zip"
     }
    },
    "published": "2026-12-27T00:16:29+00:00",
@@ -176,13 +176,13 @@
      "exe": "SparksSparkles.exe",
      "sha256": "d665189610ee28fc4aff007e58bdfd1fdad5eb6883a987ed03e0f42b4d7eeed1",
      "size": 45081633,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/sparks-sparkles-0.1.0/SparksSparkles-0.1.0-windows.zip"
+     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/d665189610ee28fc/d665189610ee28fc.zip"
     },
     "linux": {
      "exe": "SparksSparkles.x86_64",
      "sha256": "0ad41ff00e3ce4c1a207194aaddde5df64734e8c040958674cb315048a4b1b37",
      "size": 37952601,
-     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/sparks-sparkles-0.1.0/SparksSparkles-0.1.0-linux.zip"
+     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/d665189610ee28fc/0ad41ff00e3ce4c1.zip"
     }
    },
    "published": "2026-12-26T22:53:45+00:00",
