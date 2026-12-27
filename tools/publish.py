@@ -200,7 +200,7 @@ def add_licenses(project, folder):
     for path in project.rglob("*"):
         relative = path.relative_to(project)
         if path.is_file() and not relative.parts[0].startswith(".") and relative.parts[0] != "export" \
-                and re.match(r"(licen[cs]e|copying|ofl)\b", path.name, re.I) and path.suffix.lower() in ("", ".txt", ".md"):
+                and re.match(r"(.+[-_ ])?(licen[cs]e|copying|ofl)\b", path.name, re.I) and path.suffix.lower() in ("", ".txt", ".md"):
             shutil.copy(path, target / ("-".join(relative.with_suffix("").parts) + ".txt"))
 
 
