@@ -313,13 +313,18 @@ def publish_github(repo, project, files, entry):
     ensure_catalog_branch(repo)
     tag = f'{entry["id"]}-{entry["version"]}'
     paths = [str(f) for f in files.values()]
-    if gh("release", "view", tag, "--repo", repo).returncode == 0:
-        # Left over from a publish that stopped halfway.
-        made = gh("release", "upload", tag, *paths, "--repo", repo, "--clobber")
+    for attempt in range(3):  # the connection can drop during a big upload
+        if gh("release", "view", tag, "--repo", repo).returncode == 0:
+            # Left over from a publish that stopped halfway.
+            made = gh("release", "upload", tag, *paths, "--repo", repo, "--clobber")
+        else:
+            made = gh("release", "create", tag, *paths, "--repo", repo, "--title", f'{entry["name"]} {entry["version"]}',
+                      "--notes", entry["notes"] or entry["name"], f'--latest={str(entry["id"] == LAUNCHER_ID).lower()}')
+        if made.returncode == 0:
+            break
+        print(f"Upload attempt {attempt + 1} failed: {made.stderr.strip()}", flush=True)
+        time.sleep(5)
     else:
-        made = gh("release", "create", tag, *paths, "--repo", repo, "--title", f'{entry["name"]} {entry["version"]}',
-                  "--notes", entry["notes"] or entry["name"], f'--latest={str(entry["id"] == LAUNCHER_ID).lower()}')
-    if made.returncode:
         fail(f"couldn't create release {tag}.\n{made.stderr}")
     for system, file in files.items():
         entry["builds"][system]["url"] = f"https://github.com/{repo}/releases/download/{tag}/{quote(file.name)}"
