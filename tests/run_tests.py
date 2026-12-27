@@ -48,6 +48,28 @@ def check_icon(folder):
         sys.exit(1)
 
 
+def check_release(folder):
+    """The launcher is released under its own name. A game's files go elsewhere, and nothing there says what they are."""
+    calls, real = [], (tool.gh, tool.save_catalog)
+    tool.gh = lambda *a, **_: calls.append(a) or subprocess.CompletedProcess(a, int(a[:2] == ("release", "view")), "", "")
+    tool.save_catalog = lambda *_: None
+    urls = {}
+    for id, name in ((tool.LAUNCHER_ID, "Launcher"), ("my-game", "My Game")):
+        file = folder / f"{id}-1.0-windows.zip"
+        file.write_text("x")
+        entry = {"id": id, "name": name, "version": "1.0", "notes": "New", "builds": {"windows": {"sha256": "ab" * 32}}}
+        tool.publish_github("me/hub", "me/files", folder, {"windows": file}, entry)
+        urls[id] = entry["builds"]["windows"]["url"]
+    tool.gh, tool.save_catalog = real
+    launcher, game = (" ".join(c) for c in calls if c[:2] == ("release", "create"))
+    good = "me/hub" in launcher and "Launcher 1.0" in launcher and urls[tool.LAUNCHER_ID].endswith("/arctic-launcher-1.0-windows.zip") \
+        and "me/files" in game and "my-game" not in game.replace(str(folder), "").lower() and "My Game" not in game \
+        and urls["my-game"] == "https://github.com/me/files/releases/download/abababababababab/abababababababab.zip"
+    print("PASS " if good else "FAIL ", "games are released out of sight, the launcher isn't")
+    if not good:
+        sys.exit(1)
+
+
 def check_page(entry):
     """Changing only a game's page keeps its release and update history."""
     catalog = {"games": [entry]}
@@ -73,6 +95,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         folder.mkdir(parents=True)
     check_presets(temp)
     check_icon(temp)
+    check_release(temp)
     # Any small program that starts and exits will do as the game.
     shutil.copy("C:/Windows/System32/whoami.exe" if tool.HOST == "windows" else "/usr/bin/true",
                 build / tool.HOST / ("TestGame.exe" if tool.HOST == "windows" else "TestGame.x86_64"))

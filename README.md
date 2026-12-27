@@ -43,14 +43,15 @@ Push to `main` and the page updates. It doesn't need a new version.
 
 1. `python tools/publish.py setup "C:/path/to/Game"`, then commit what it added.
 2. Put the game in its own GitHub repo. It can be private.
-3. Add a secret named `HUB_TOKEN` to that repo: a fine-grained token limited to the `arctic-launcher` repo, with
-   read and write access to Contents. The same token works for every game.
+3. Add a secret named `HUB_TOKEN` to that repo: a fine-grained token limited to the `arctic-launcher` and
+   `arctic-files` repos, with read and write access to Contents. The same token works for every game.
 
 To release from your own computer instead, run `python tools/publish.py publish "C:/path/to/Game"`.
 
 ## How it fits together
 
-- This repo holds the launcher, and every game's builds as [releases](https://github.com/Subzeroshk/arctic-launcher/releases).
+- This repo holds the launcher and its [releases](https://github.com/Subzeroshk/arctic-launcher/releases). Games' files are
+  kept apart from it, in the repo named by `files_repo` in `launcher_config.json`.
 - The list the launcher reads is `catalog.json` on the `catalog` branch. To take a game off the list, remove its entry there.
 - `tools/publish.py` does the building and releasing, both on GitHub and on your computer. Building needs Godot 4.8 and
   its export templates.

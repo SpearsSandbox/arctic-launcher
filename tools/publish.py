@@ -9,8 +9,8 @@
 A game's page comes from its store folder: store/banner.jpg (about 1920 x 720) and store/description.txt.
 Its icon is the project's own, or store/icon.png if that's there.
 The version is config/version in project.godot (Project Settings > Application > Config > Version).
-Releases go on the launcher's repo ("hub_repo" in launcher_config.json). The catalog the launcher reads is
-catalog.json on that repo's "catalog" branch.
+The launcher's own releases go on "hub_repo" in launcher_config.json. The catalog it reads is catalog.json on that
+repo's "catalog" branch. Games' files go on "files_repo", under names that don't say which game they are.
 """
 import argparse
 import base64
@@ -315,17 +315,24 @@ def read_catalog(repo):
     return json.loads(base64.b64decode(data["content"])), data["sha"]
 
 
-def publish_github(repo, project, files, entry):
+def publish_github(repo, files_repo, project, files, entry):
     ensure_catalog_branch(repo)
-    tag = f'{entry["id"]}-{entry["version"]}'
+    home = files_repo
+    if entry["id"] == LAUNCHER_ID:
+        home = repo
+        tag, title, notes = f'{entry["id"]}-{entry["version"]}', f'{entry["name"]} {entry["version"]}', entry["notes"] or entry["name"]
+    else:
+        files = {s: f.rename(f.with_name(entry["builds"][s]["sha256"][:16] + f.suffix)) for s, f in files.items()}
+        tag = title = next(iter(files.values())).stem
+        notes = ""
     paths = [str(f) for f in files.values()]
     for attempt in range(3):  # the connection can drop during a big upload
-        if gh("release", "view", tag, "--repo", repo).returncode == 0:
+        if gh("release", "view", tag, "--repo", home).returncode == 0:
             # Left over from a publish that stopped halfway.
-            made = gh("release", "upload", tag, *paths, "--repo", repo, "--clobber")
+            made = gh("release", "upload", tag, *paths, "--repo", home, "--clobber")
         else:
-            made = gh("release", "create", tag, *paths, "--repo", repo, "--title", f'{entry["name"]} {entry["version"]}',
-                      "--notes", entry["notes"] or entry["name"], f'--latest={str(entry["id"] == LAUNCHER_ID).lower()}')
+            made = gh("release", "create", tag, *paths, "--repo", home, "--title", title,
+                      "--notes", notes, f'--latest={str(entry["id"] == LAUNCHER_ID).lower()}')
         if made.returncode == 0:
             break
         print(f"Upload attempt {attempt + 1} failed: {made.stderr.strip()}", flush=True)
@@ -333,7 +340,7 @@ def publish_github(repo, project, files, entry):
     else:
         fail(f"couldn't create release {tag}.\n{made.stderr}")
     for system, file in files.items():
-        entry["builds"][system]["url"] = f"https://github.com/{repo}/releases/download/{tag}/{quote(file.name)}"
+        entry["builds"][system]["url"] = f"https://github.com/{home}/releases/download/{tag}/{quote(file.name)}"
     # The catalog changes last, so players never see a build that isn't there yet.
     upload_banner(repo, project, entry)
     save_catalog(repo, f'{entry["name"]} {entry["version"]}', lambda catalog: merge(catalog, dict(entry)))
@@ -373,6 +380,11 @@ def save_catalog(repo, message, change):
             return True
         time.sleep(1 + attempt)  # another game published at the same moment
     fail(f"the catalog couldn't be updated.\n{saved.stderr}")
+
+
+def files_repo():
+    """Where games' files go. Leave it out of launcher_config.json to keep them with the launcher."""
+    return json.loads((LAUNCHER / "launcher_config.json").read_text("utf-8")).get("files_repo") or hub_repo()
 
 
 def hub_repo():
@@ -415,18 +427,20 @@ def setup(args):
         workflow.parent.mkdir(parents=True, exist_ok=True)
         workflow.write_text((HERE / "release-game.yml").read_text("utf-8").replace("HUB_REPO", hub_repo()), "utf-8", newline="\n")
         print("Added .github/workflows/release.yml")
-    print(f"In the game's GitHub repo, add a secret named HUB_TOKEN that can write to {hub_repo()}.")
+    repos = " and ".join(dict.fromkeys((hub_repo(), files_repo())))
+    print(f"In the game's GitHub repo, add a secret named HUB_TOKEN that can write to {repos}.")
 
 
 def require_write_access(repo):
     """Asks to create a branch that already exists. GitHub refuses, but how it refuses shows whether we may write."""
-    branch = gh("api", f"repos/{repo}/git/ref/heads/catalog", "--jq", ".object.sha")
+    branch = gh("api", f"repos/{repo}/git/ref/heads/main", "--jq", ".object.sha")
     if branch.returncode:
-        return  # nothing published yet
+        fail(f"can't read the main branch of {repo}.\n{branch.stderr}")
     probe = gh("api", f"repos/{repo}/git/refs", "--input", "-",
-               body={"ref": "refs/heads/catalog", "sha": branch.stdout.strip()})
+               body={"ref": "refs/heads/main", "sha": branch.stdout.strip()})
     if "already exists" not in probe.stdout + probe.stderr:
-        fail(f"the token can't write to {repo}. It needs Contents set to Read and write.\n{probe.stderr}")
+        fail(f"the token can't write to {repo}. Edit the HUB_TOKEN token on GitHub: add {repo.split('/')[-1]} under "
+             f"Repository access, with Contents set to Read and write.\n{probe.stderr}")
     print(f"The token can write to {repo}.")
 
 
@@ -437,6 +451,8 @@ def check(args):
     entries = [catalog.get("launcher") or {}] + catalog.get("games", [])
     current = next((e["version"] for e in entries if e.get("id") == game_id(args.project)), None)
     is_new = version != current
+    if is_new and args.project != LAUNCHER:
+        require_write_access(files_repo())
     print(f"Version {version} is {'new' if is_new else 'already out'}. Released: {current or 'nothing yet'}.")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
@@ -499,7 +515,7 @@ def publish(args):
         if args.local:
             publish_local(args.local.resolve(), args.base_url, project, files, entry)
         else:
-            publish_github(hub_repo(), project, files, entry)
+            publish_github(hub_repo(), files_repo(), project, files, entry)
     print(f"Released {name} {version} for {' and '.join(files)}.")
 
 
