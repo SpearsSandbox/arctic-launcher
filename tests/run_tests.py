@@ -17,6 +17,19 @@ sys.path.insert(0, str(ROOT / "tools"))
 import publish as tool
 
 
+def check_presets(temp):
+    """Export presets are found by platform, whatever a game calls them."""
+    game = Path(temp) / "presets"
+    game.mkdir()
+    (game / "export_presets.cfg").write_text(
+        '[preset.0]\n\nname="Web"\nplatform="Web"\n\n[preset.0.options]\n\n[preset.1]\n\nname="My PC build"\n'
+        'platform="Windows Desktop"\n\n[preset.1.options]\n\n[preset.2]\n\nname="Linux"\nplatform="Linux"\n', "utf-8")
+    good = tool.preset_names(game) == {"windows": "My PC build", "linux": "Linux"}
+    print("PASS " if good else "FAIL ", "export presets are matched by platform")
+    if not good:
+        sys.exit(1)
+
+
 def check_page(entry):
     """Changing only a game's page keeps its release and update history."""
     catalog = {"games": [entry]}
@@ -40,6 +53,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     game, build, site, data = (temp / n for n in ("Test Game", "build", "site", "data"))
     for folder in (game, build / tool.HOST / "data", data):
         folder.mkdir(parents=True)
+    check_presets(temp)
     # Any small program that starts and exits will do as the game.
     shutil.copy("C:/Windows/System32/whoami.exe" if tool.HOST == "windows" else "/usr/bin/true",
                 build / tool.HOST / ("TestGame.exe" if tool.HOST == "windows" else "TestGame.x86_64"))

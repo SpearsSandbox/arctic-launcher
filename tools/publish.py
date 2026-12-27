@@ -68,12 +68,23 @@ def templates_dir(godot):
     return base / "export_templates" / version
 
 
+def preset_names(project):
+    """The project's own name for each system's preset, like {"windows": "Windows Desktop"}."""
+    names = {}
+    for block in re.split(r"^\[preset\.\d+\]\s*$", (project / "export_presets.cfg").read_text("utf-8"), flags=re.M)[1:]:
+        found = {k: re.search(rf'^{k}="(.*)"', block, re.M) for k in ("name", "platform")}
+        for system, platform in PRESETS.items():
+            if all(found.values()) and found["platform"][1] == platform:
+                names.setdefault(system, found["name"][1])
+    return names
+
+
 def add_presets(project):
     path = project / "export_presets.cfg"
     if path.exists():
-        missing = [p for p in PRESETS.values() if f'name="{p}"' not in path.read_text("utf-8")]
+        missing = [platform for system, platform in PRESETS.items() if system not in preset_names(project)]
         if missing:
-            fail(f'{path} has no preset named {" or ".join(missing)}. Add it in Godot under Project > Export.')
+            fail(f'{path} has no preset for {" or ".join(missing)}. Add it in Godot under Project > Export.')
         return False
     text = ""
     for i, preset in enumerate(PRESETS.values()):
@@ -126,6 +137,7 @@ def build(project, godot, out, systems):
     if not templates.is_dir():
         fail(f"export templates aren't installed at {templates}. In Godot: Editor > Manage Export Templates.")
     add_presets(project)
+    presets = preset_names(project)
     run([godot, "--headless", "--path", project, "--import"])
     for system in systems:
         folder = out / system
@@ -134,7 +146,7 @@ def build(project, godot, out, systems):
         program = folder / program_name(project, system)
         appimage = program.suffix == ".AppImage"
         target = program.with_suffix(".x86_64") if appimage else program
-        result = run([godot, "--headless", "--path", project, "--export-release", PRESETS[system], target])
+        result = run([godot, "--headless", "--path", project, "--export-release", presets[system], target])
         if result.returncode or not target.is_file():
             fail(f"the {system} export failed.\n" + (result.stdout + result.stderr)[-3000:])
         if appimage:
