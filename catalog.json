@@ -92,6 +92,40 @@
    }
   },
   {
+   "id": "point-break",
+   "name": "Point Break",
+   "version": "2.6",
+   "notes": "First release on Arctic Launcher. Version 2.6 has new water, effects, Warden armour and animation.",
+   "builds": {
+    "windows": {
+     "exe": "PointBreak.exe",
+     "sha256": "f670f3562a8c8fb6d20f0a55e7cf2d8dcff72a4a15bad94eb12e58c01d952344",
+     "size": 430434430,
+     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/point-break-2.6/PointBreak-2.6-windows.zip"
+    },
+    "linux": {
+     "exe": "PointBreak.x86_64",
+     "sha256": "54024a4acee6e1c9b378118ade79d2c2b3a113a6f1b4a97e95db0323ce759d38",
+     "size": 423278888,
+     "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/point-break-2.6/PointBreak-2.6-linux.zip"
+    }
+   },
+   "published": "2026-12-27T00:16:29+00:00",
+   "description": "",
+   "about": "You wake up in Continuity Cell 7A. You don't remember how you got here, and a calm voice would like you to stay in your cell.\n\nA first-person action and puzzle game set in the spotless halls of Effigen, a company selling a way to outlive the end of the world. Sneak past the Wardens or charge up your pistol, run power to dead machines, drain flooded rooms, and find out what was done to you. The first two chapters are playable.",
+   "banner": {
+    "sha256": "f1906f14f9c5050e374e4a8c856764f4e98116db2e2304a87008b94c1fe6e156",
+    "url": "https://raw.githubusercontent.com/Subzeroshk/arctic-launcher/catalog/banners/point-break-f1906f14f9c5.jpg"
+   },
+   "updates": [
+    {
+     "version": "2.6",
+     "notes": "First release on Arctic Launcher. Version 2.6 has new water, effects, Warden armour and animation.",
+     "published": "2026-12-27T00:16:29+00:00"
+    }
+   ]
+  },
+  {
    "id": "sparks-sparkles",
    "name": "Sparks & Sparkles",
    "version": "0.1.0",
