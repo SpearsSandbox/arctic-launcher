@@ -16,6 +16,13 @@ func _run() -> void:
 	var main: Control = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await create_timer(1.5).timeout
+	for by in GameSort.BY:
+		main.library.settings.sort = by
+		main._select("")
+		await _save("%s/home-%s.png" % [out, by])
+	main._head.get_child(2).show_popup()
+	await _save(out + "/home-menu.png")
+	main._head.get_child(2).get_popup().hide()
 	for game in main.library.all():
 		main._select(game.id)
 		await _save("%s/game-%s.png" % [out, game.id.replace(":", "-")])

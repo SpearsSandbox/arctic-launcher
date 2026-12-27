@@ -1,13 +1,19 @@
 extends Control
-## The launcher window: game list on the left, the selected game on the right.
+## The launcher window: game list on the left, Home or the selected game on the right.
 
 const INK := Color("101e2b")
 const PAPER := Color("eef5f8")
+const SNOW := Color.WHITE
 const NEUTRAL := Color("6fb4d3")
 const GLACIER := Color("0d6a96")
 const AURORA := Color("7be0c3")
 const RESULTS := {"ok": "Exited normally", "crashed": "Crashed", "stopped": "Stopped from launcher",
 		"interrupted": "Launcher closed early"}
+
+const SIDE_WIDTH := 256
+const PAGE_MARGIN := 44
+const CARD_GAP := 24
+const MIN_CARD_WIDTH := 300
 
 var PROGRAM_FILTER := "*.exe" if OS.get_name() == "Windows" else ""
 
@@ -16,6 +22,7 @@ var log := SessionLog.new()
 var runner := Runner.new()
 var updater := Updater.new()
 
+## The open game, or "" for Home.
 var selected := ""
 var showing_stats := false
 var quit_after_game := false
@@ -28,13 +35,18 @@ var _display: FontVariation
 
 var _list: VBoxContainer
 var _banner: Banner
+var _margin: MarginContainer
 var _head: HBoxContainer
 var _page: VBoxContainer
 var _scroll: ScrollContainer
+var _scroll_edges: MarginContainer
 var _status: Label
 var _play_button: Button
 var _progress: ProgressBar
 var _overlay: Control
+var _cards: HFlowContainer
+var _card_banners := {}
+var _installing_button: Button
 
 
 func _ready() -> void:
@@ -121,6 +133,8 @@ func _install(game: Dictionary) -> void:
 func _on_progress(id: String, ratio: float) -> void:
 	if id == selected and is_instance_valid(_progress):
 		_progress.value = ratio
+	elif is_instance_valid(_installing_button):
+		_installing_button.text = "%d%%" % int(ratio * 100.0)
 
 
 func _on_installed(id: String) -> void:
@@ -156,9 +170,28 @@ func _game(id: String) -> Dictionary:
 func _refresh() -> void:
 	var games := library.all()
 	if _game(selected).is_empty():
-		selected = games[0].id if games.size() > 0 else ""
+		selected = ""
 	_fill_list(games)
-	_fill_game(_game(selected))
+	_fill_right()
+
+
+func _fill_right() -> void:
+	_clear(_head)
+	_clear(_page)
+	_play_button = null
+	_progress = null
+	_installing_button = null
+	_card_banners.clear()
+	var home := selected == ""
+	_banner.visible = not home
+	_margin.add_theme_constant_override("margin_top", 36 if home else 4)
+	# On Home the scroll area reaches past the page's edges, so card shadows and the scroll bar fit beside the cards.
+	_scroll_edges.add_theme_constant_override("margin_left", -8 if home else 0)
+	_scroll_edges.add_theme_constant_override("margin_right", -24 if home else 0)
+	if home:
+		_fill_home()
+	else:
+		_fill_game(_game(selected))
 
 
 func _build_layout() -> void:
@@ -168,7 +201,7 @@ func _build_layout() -> void:
 	add_child(row)
 
 	var side := _panel(INK, 18)
-	side.custom_minimum_size.x = 256
+	side.custom_minimum_size.x = SIDE_WIDTH
 	row.add_child(side)
 	var side_box := _vbox(22)
 	side.add_child(side_box)
@@ -196,13 +229,13 @@ func _build_layout() -> void:
 	_banner = Banner.new()
 	_banner.page = PAPER
 	right_box.add_child(_banner)
-	var margin := MarginContainer.new()
-	margin.size_flags_vertical = SIZE_EXPAND_FILL
-	for edge in [["margin_left", 44], ["margin_right", 44], ["margin_top", 4], ["margin_bottom", 20]]:
-		margin.add_theme_constant_override(edge[0], edge[1])
-	right_box.add_child(margin)
+	_margin = MarginContainer.new()
+	_margin.size_flags_vertical = SIZE_EXPAND_FILL
+	for edge in [["margin_left", PAGE_MARGIN], ["margin_right", PAGE_MARGIN], ["margin_bottom", 20]]:
+		_margin.add_theme_constant_override(edge[0], edge[1])
+	right_box.add_child(_margin)
 	var column := _vbox(20)
-	margin.add_child(column)
+	_margin.add_child(column)
 	_head = HBoxContainer.new()
 	_head.add_theme_constant_override("separation", 10)
 	column.add_child(_head)
@@ -213,7 +246,10 @@ func _build_layout() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(_scroll)
+	_scroll_edges = MarginContainer.new()
+	_scroll_edges.size_flags_vertical = SIZE_EXPAND_FILL
+	column.add_child(_scroll_edges)
+	_scroll_edges.add_child(_scroll)
 	_page = _vbox(24)
 	_page.size_flags_horizontal = SIZE_EXPAND_FILL
 	_scroll.add_child(_page)
@@ -222,7 +258,7 @@ func _build_layout() -> void:
 
 func _on_resized() -> void:
 	_size_banner(false)
-	_fill_game(_game(selected))
+	_fill_right()
 
 
 ## The banner makes room for the numbers when stats are open.
@@ -242,6 +278,10 @@ func _fill_list(games: Array[Dictionary]) -> void:
 		var button := _button("Update Arctic", AURORA, INK, _install.bind(update))
 		button.disabled = updater.busy_id != "" or runner.is_running()
 		_list.add_child(button)
+	var home := _button("Home", PAPER if selected == "" else INK, INK if selected == "" else PAPER, _select.bind(""))
+	home.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	home.custom_minimum_size.y = 44
+	_list.add_child(home)
 	for game in games:
 		var is_selected: bool = game.id == selected
 		var ink := INK if is_selected else PAPER
@@ -300,17 +340,169 @@ func _show_stats(on: bool) -> void:
 		_size_banner(true)
 
 
-func _fill_game(game: Dictionary) -> void:
-	_clear(_head)
-	_clear(_page)
-	_play_button = null
-	_progress = null
-	if game.is_empty():
-		_banner.show_game(null, NEUTRAL)
-		_head.add_child(_label("No games yet", 56, INK, _display))
-		_page.add_child(_paragraph("Published games appear here on their own when you're online.", 18))
+func _fill_home() -> void:
+	var title := _label("Home", 56 if size.x >= 1200 else 42, INK, _display)
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	_head.add_child(title)
+	if library.all().is_empty():
+		_page.add_child(_paragraph("No games yet. Published games appear here on their own when you're online.", 18))
 		return
 
+	if not GameSort.BY.has(library.settings.sort):
+		library.settings.sort = GameSort.BY.keys()[0]
+	var quiet := INK.lerp(PAPER, 0.88)
+	var order := _button("", quiet, INK, Callable())
+	order.custom_minimum_size.x = 132
+	var pick := OptionButton.new()
+	for by in GameSort.BY:
+		pick.add_item(GameSort.BY[by].label)
+	pick.select(GameSort.BY.keys().find(library.settings.sort))
+	_style_button(pick, pick.text, quiet, INK, 16)
+	pick.add_theme_constant_override("modulate_arrow", 1)
+	pick.add_theme_constant_override("arrow_margin", 12)
+	_style_menu(pick.get_popup())
+	var show_order := func():
+		order.text = GameSort.BY[library.settings.sort]["reversed" if library.settings.sort_reversed else "order"]
+	pick.item_selected.connect(func(index):
+		library.settings.sort = GameSort.BY.keys()[index]
+		library.settings.sort_reversed = false
+		library.save()
+		show_order.call()
+		_fill_cards())
+	order.pressed.connect(func():
+		library.settings.sort_reversed = not library.settings.sort_reversed
+		library.save()
+		show_order.call()
+		_fill_cards())
+	show_order.call()
+	for item in [_label("Sort by", 16, Color(INK, 0.7)), pick, order]:
+		item.size_flags_vertical = SIZE_SHRINK_CENTER
+		_head.add_child(item)
+
+	var room := MarginContainer.new()
+	for edge in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		room.add_theme_constant_override(edge, 8)
+	_page.add_child(room)
+	_cards = HFlowContainer.new()
+	_cards.add_theme_constant_override("h_separation", CARD_GAP)
+	_cards.add_theme_constant_override("v_separation", CARD_GAP)
+	room.add_child(_cards)
+	_fill_cards()
+
+
+func _fill_cards() -> void:
+	_clear(_cards)
+	_card_banners.clear()
+	_installing_button = null
+	var space := size.x - SIDE_WIDTH - PAGE_MARGIN * 2
+	var columns := maxi(1, int((space + CARD_GAP) / (MIN_CARD_WIDTH + CARD_GAP)))
+	var width := floorf((space - CARD_GAP * (columns - 1)) / columns)
+	for game in GameSort.sorted(library.all(), log, library.settings.sort, library.settings.sort_reversed):
+		_cards.add_child(_card(game, width))
+
+
+func _card(game: Dictionary, width: float) -> Button:
+	var picture_height := roundf(width * 0.42)
+	var card := Button.new()
+	card.custom_minimum_size = Vector2(width, picture_height + 92)
+	card.tooltip_text = game.name
+	card.set_meta("id", game.id)
+	card.pressed.connect(_select.bind(game.id))
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var box := _flat(SNOW, 0, 12)
+		if state in ["hover", "pressed"]:
+			box.shadow_color = Color(INK, 0.22)
+			box.shadow_size = 8
+		elif state == "focus":
+			box.draw_center = false
+			box.border_color = Color("5cc8ea")
+			box.set_border_width_all(3)
+			box.set_expand_margin_all(3)
+			box.set_corner_radius_all(15)
+		card.add_theme_stylebox_override(state, box)
+
+	var frame := Panel.new()
+	var shape := _flat(SNOW, 0)
+	shape.corner_radius_top_left = 12
+	shape.corner_radius_top_right = 12
+	frame.add_theme_stylebox_override("panel", shape)
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	frame.mouse_filter = MOUSE_FILTER_IGNORE
+	frame.size = Vector2(width, picture_height)
+	card.add_child(frame)
+	var banner := Banner.new()
+	banner.page = SNOW
+	banner.ridge_height = 26.0
+	banner.size = frame.size
+	banner.show_game(_banner_texture(game), _accent(game))
+	frame.add_child(banner)
+	_card_banners[game.id] = banner
+
+	var row := _row([])
+	row.position = Vector2(18, picture_height)
+	row.size = Vector2(width - 34, 84)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	card.add_child(row)
+	var words := _vbox(-1)
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	words.size_flags_vertical = SIZE_SHRINK_CENTER
+	words.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_child(words)
+	var title := _label(game.name, 20, INK, _bold)
+	words.add_child(title)
+	for line in _card_lines(game):
+		words.add_child(_label(line, 14, Color(INK, 0.7)))
+	for label in words.get_children():
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.clip_text = true
+	var action := _card_button(game)
+	action.size_flags_vertical = SIZE_SHRINK_CENTER
+	action.custom_minimum_size = Vector2(84, 42)
+	row.add_child(action)
+	return card
+
+
+## Two facts about a game. The second follows what the cards are sorted by.
+func _card_lines(game: Dictionary) -> Array[String]:
+	var stats := log.stats(game.id)
+	var out: Array[String] = []
+	out.append("Last played %s" % _day_in_sentence(stats.last) if stats.count > 0 else "Not played yet")
+	var by: String = library.settings.sort
+	if by == "updated":
+		var when := GameSort.updated(game)
+		out.append("Updated %s" % _day_in_sentence(when) if when > 0 else "No update date")
+	elif by == "sessions" and stats.count > 0:
+		out.append("Played once" if stats.count == 1 else "Played %d times" % stats.count)
+	elif stats.count > 0:
+		out.append("%s of playtime" % Format.duration(maxf(stats.seconds, 1.0)))
+	return out
+
+
+func _day_in_sentence(unix: float) -> String:
+	var day := Format.date(unix)
+	return day.to_lower() if day in ["Today", "Yesterday"] else day
+
+
+## The one thing you most likely want to do with a game. Everything else is on its page.
+func _card_button(game: Dictionary) -> Button:
+	var quiet := INK.lerp(PAPER, 0.88)
+	if runner.running_id == game.id:
+		return _button("Playing", quiet, INK, _select.bind(game.id))
+	if updater.busy_id == game.id:
+		_installing_button = _button("0%", quiet, INK, _select.bind(game.id))
+		return _installing_button
+	var version := library.installed_version(game.id)
+	var button: Button
+	if game.kind == "catalog" and game.has("url") and game.version != version:
+		button = _button("Install" if version == "" else "Update", GLACIER, PAPER, _install.bind(game))
+		button.disabled = updater.busy_id != "" or runner.is_running()
+	else:
+		button = _button("Play", GLACIER, PAPER, _play.bind(game))
+		button.disabled = runner.is_running()
+	return button
+
+
+func _fill_game(game: Dictionary) -> void:
 	_banner.show_game(_banner_texture(game), _accent(game))
 	var words := _vbox(2)
 	words.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -375,12 +567,16 @@ func _more_button(game: Dictionary, background: Color) -> MenuButton:
 	for action in actions:
 		menu.add_item(action[0])
 	menu.index_pressed.connect(func(index): actions[index][1].call())
+	_style_menu(menu)
+	return button
+
+
+func _style_menu(menu: PopupMenu) -> void:
 	menu.add_theme_stylebox_override("panel", _flat(INK, 8, 8))
 	menu.add_theme_stylebox_override("hover", _flat(INK.lightened(0.15), 4, 6))
 	menu.add_theme_color_override("font_color", PAPER)
 	menu.add_theme_color_override("font_hover_color", PAPER)
 	menu.add_theme_constant_override("v_separation", 12)
-	return button
 
 
 func _version_line(game: Dictionary) -> String:
@@ -637,6 +833,8 @@ func _on_banner_ready(id: String) -> void:
 	_banners.erase(id)
 	if id == selected:
 		_banner.show_game(_banner_texture(_game(id)), _accent(_game(id)))
+	elif _card_banners.has(id):
+		_card_banners[id].show_game(_banner_texture(_game(id)), _accent(_game(id)))
 
 
 func _picture(texture: Texture2D, side: int) -> TextureRect:

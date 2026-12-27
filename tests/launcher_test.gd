@@ -20,6 +20,9 @@ func _run() -> void:
 	check("uses a throwaway data folder", Paths.root != "user://")
 	if OS.get_cmdline_user_args().has("--part=updates"):
 		await _test_updates()
+	elif OS.get_cmdline_user_args().has("--part=home"):
+		_test_sorting()
+		await _test_home()
 	else:
 		_test_paths()
 		_test_sessions()
@@ -150,8 +153,85 @@ func _test_updates() -> void:
 	check("remembers after restart", Library.new().installed_version("test-game") == "2.0.0")
 	updater.uninstall("test-game")
 	check("uninstalls", not DirAccess.dir_exists_absolute(v1.get_base_dir()))
+	var normal := updater.catalog_url
+	updater.catalog_url = normal.replace("catalog.json", "busy2/catalog.json")
+	error = await updater.refresh()
+	check("tries again when the server is busy", error == "", error)
+	updater.catalog_url = normal.replace("catalog.json", "busy9/catalog.json")
+	check("gives up on a server that stays busy", await updater.refresh() != "" and not _entry("test-game").is_empty())
 	updater.catalog_url = "http://127.0.0.1:1/catalog.json"
 	updater.catalog_timeout = 2.0
 	check("offline keeps the last catalog", await updater.refresh() != "" and not _entry("test-game").is_empty())
 	updater.catalog_url = "http://example.com/catalog.json"
 	check("refuses plain http", (await updater.refresh()).contains("https"))
+
+
+func _test_sorting() -> void:
+	var log := SessionLog.new()
+	for s in [["b", 100, 50.0], ["b", 900, 10.0], ["c", 500, 200.0], ["d", 700, 60.0]]:
+		log.sessions.append({"id": s[0], "start": s[1], "seconds": s[2]})
+	var games: Array[Dictionary] = [
+		{"id": "a", "name": "game 10", "published": "2026-01-05T00:00:00+00:00"}, {"id": "b", "name": "Game 2"},
+		{"id": "c", "name": "apple", "published": "2026-03-01T00:00:00+00:00"}, {"id": "d", "name": "Zebra", "published": ""}]
+	for expected in [["name", "cbad", "dabc"], ["last_played", "bdca", "cdba"], ["playtime", "cbda", "abdc"],
+			["sessions", "bcda", "acdb"], ["updated", "cabd", "acbd"]]:
+		for reversed in [false, true]:
+			var order := "".join(GameSort.sorted(games, log, expected[0], reversed).map(func(g): return g.id))
+			check("sorts by %s%s" % [expected[0], ", reversed" if reversed else ""], order == expected[2 if reversed else 1], order)
+
+
+func _card_order(main: Control) -> String:
+	return " ".join(main._cards.get_children().map(func(c): return str(c.get_meta("id"))).filter(func(id): return id.begins_with("exe:")))
+
+
+func _click(at: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = at
+		event.global_position = at
+		root.push_input(event, true)
+	await process_frame
+
+
+func _test_home() -> void:
+	OS.low_processor_usage_mode = false
+	root.size = Vector2i(1240, 780)
+	var program := OS.get_environment("WINDIR").replace("\\", "/") + "/System32/whoami.exe" if OS.get_name() == "Windows" else "/usr/bin/true"
+	Paths.write_json(Paths.of("library.json"), {"installed": {}, "settings": {"sort": "nonsense"}, "local_games": [
+		{"id": "exe:zebra", "kind": "exe", "path": program, "name": "Zebra", "version": ""},
+		{"id": "exe:apple", "kind": "exe", "path": program, "name": "Apple", "version": ""}]})
+	var file := FileAccess.open(Paths.of("sessions.jsonl"), FileAccess.WRITE)
+	file.store_line(JSON.stringify({"id": "exe:zebra", "version": "", "start": 1000, "seconds": 90.0, "result": "ok"}))
+	file.close()
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	while main.library.catalog.is_empty():
+		await process_frame
+	for i in 3:
+		await process_frame
+	check("opens on Home", main.selected == "" and not main._banner.visible)
+	check("shows a card for every game", main._cards.get_child_count() == main.library.all().size(), main._cards.get_child_count())
+	check("an unknown sort falls back to last played", _card_order(main) == "exe:zebra exe:apple", _card_order(main))
+	var pick: OptionButton = main._head.get_child(2)
+	pick.item_selected.emit(GameSort.BY.keys().find("name"))
+	check("the menu sorts the cards", _card_order(main) == "exe:apple exe:zebra", _card_order(main))
+	main._head.get_child(3).pressed.emit()
+	check("the order button turns them round", _card_order(main) == "exe:zebra exe:apple", _card_order(main))
+	var saved: Dictionary = Library.new().settings
+	check("remembers the sort", saved.sort == "name" and saved.sort_reversed == true, saved)
+	for i in 3:
+		await process_frame
+	var card: Button = main._cards.get_child(0)
+	check("cards fit the page", main._cards.get_child(1).get_global_rect().end.x <= root.size.x - 40 and card.global_position.x >= 296, card.get_global_rect())
+	var play: Button = card.find_children("*", "Button", true, false).back()
+	await _click(play.get_global_rect().get_center())
+	check("Play on a card starts the game", main.runner.running_id == "exe:zebra" and main.selected == "", main._status.text)
+	await main.runner.ended
+	for i in 3:
+		await process_frame
+	await _click(main._cards.get_child(0).global_position + Vector2(60, 40))
+	check("clicking a card opens the game", main.selected == "exe:zebra" and main._banner.visible, main.selected)
+	main._select("")
+	check("Home comes back", main._cards.get_child_count() == main.library.all().size() and not main._banner.visible)

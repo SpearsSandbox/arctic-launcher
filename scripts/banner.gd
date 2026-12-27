@@ -3,7 +3,6 @@ extends Control
 ## The picture at the top of a game's page. The page rises into it as an icy ridge.
 ## Games without a picture get mountains in their own colour.
 
-const RIDGE_HEIGHT := 78.0
 const FRONT := [Vector2(0, 0.66), Vector2(0.06, 0.42), Vector2(0.12, 0.74), Vector2(0.21, 0.56), Vector2(0.29, 0.88),
 		Vector2(0.41, 0.76), Vector2(0.54, 0.92), Vector2(0.66, 0.7), Vector2(0.73, 0.84), Vector2(0.845, 0.28),
 		Vector2(0.9, 0.58), Vector2(0.94, 0.46), Vector2(1, 0.76)]
@@ -13,6 +12,7 @@ const BACK := [Vector2(0, 0.28), Vector2(0.09, 0.6), Vector2(0.18, 0.22), Vector
 var texture: Texture2D
 var accent := Color.GRAY
 var page := Color.WHITE
+var ridge_height := 78.0
 
 
 func _init() -> void:
@@ -39,9 +39,9 @@ func _draw() -> void:
 		draw_polygon([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)], [top, top, low, low])
 		_ridge(BACK, size.y * 0.3, size.y * 0.55, accent.lightened(0.12))
 		_ridge(FRONT, size.y * 0.45, size.y * 0.5, accent.lightened(0.38))
-	var y := size.y - RIDGE_HEIGHT
-	_ridge(BACK, y, RIDGE_HEIGHT, Color(page.lerp(accent, 0.3), 0.82))
-	_ridge(FRONT, y, RIDGE_HEIGHT, page)
+	var y := size.y - ridge_height
+	_ridge(BACK, y, ridge_height, Color(page.lerp(accent, 0.3), 0.82))
+	_ridge(FRONT, y, ridge_height, page)
 	_facets(y)
 
 
@@ -61,7 +61,7 @@ func _ridge(points: Array, y: float, height: float, color: Color) -> void:
 func _facets(y: float) -> void:
 	for i in range(1, FRONT.size() - 1):
 		if FRONT[i].y < FRONT[i - 1].y and FRONT[i].y < FRONT[i + 1].y:
-			var peak := Vector2(FRONT[i].x * size.x, y + FRONT[i].y * RIDGE_HEIGHT)
-			var foot := Vector2(FRONT[i + 1].x * size.x, y + FRONT[i + 1].y * RIDGE_HEIGHT)
+			var peak := Vector2(FRONT[i].x * size.x, y + FRONT[i].y * ridge_height)
+			var foot := Vector2(FRONT[i + 1].x * size.x, y + FRONT[i + 1].y * ridge_height)
 			var middle := Vector2(lerpf(peak.x, foot.x, 0.25), minf(foot.y + 6.0, size.y))
 			draw_colored_polygon([peak, foot, middle], page.lerp(accent, 0.22))

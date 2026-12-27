@@ -47,17 +47,10 @@ func refresh() -> String:
 		return ""
 	if not _allowed_url(catalog_url):
 		return "The catalog address must start with https://"
-	var http := HTTPRequest.new()
-	http.timeout = catalog_timeout
-	add_child(http)
-	if http.request(catalog_url) != OK:
-		http.queue_free()
-		return "Couldn't reach the game catalog."
-	var response: Array = await http.request_completed
-	http.queue_free()
-	if response[0] != HTTPRequest.RESULT_SUCCESS or response[1] != 200:
+	var body := await _fetch(catalog_url, catalog_timeout)
+	if body.is_empty():
 		return "Couldn't reach the game catalog. Installed games still work."
-	var data: Variant = JSON.parse_string(response[3].get_string_from_utf8())
+	var data: Variant = JSON.parse_string(body.get_string_from_utf8())
 	if not data is Dictionary or not data.get("games") is Array:
 		return "The game catalog is damaged."
 	data.games = data.games.map(_for_this_system).filter(_valid_entry)
@@ -67,6 +60,28 @@ func refresh() -> String:
 	catalog_changed.emit()
 	_fetch_banners()
 	return ""
+
+
+## Downloads something small. GitHub is sometimes too busy for a moment, so those answers get another try.
+## Empty when it didn't work.
+func _fetch(url: String, timeout: float) -> PackedByteArray:
+	for wait: float in [0.5, 1.5, 4.0, 0.0]:
+		var http := HTTPRequest.new()
+		http.timeout = timeout
+		http.body_size_limit = 8 * 1024 * 1024
+		add_child(http)
+		if http.request(url) != OK:
+			http.queue_free()
+			break
+		var response: Array = await http.request_completed
+		http.queue_free()
+		if response[0] == HTTPRequest.RESULT_SUCCESS and response[1] == 200:
+			return response[3]
+		var busy: bool = response[1] == 429 or response[1] >= 500
+		if not busy or wait == 0.0:
+			break
+		await get_tree().create_timer(wait).timeout
+	return PackedByteArray()
 
 
 ## Where a game's banner is, or will be once it's downloaded. "" when it has none.
@@ -86,16 +101,10 @@ func _fetch_banners() -> void:
 		var path := banner_path(game)
 		if path == "" or FileAccess.file_exists(path):
 			continue
-		var http := HTTPRequest.new()
-		http.timeout = 30.0
-		http.body_size_limit = 8 * 1024 * 1024
-		add_child(http)
-		if http.request(game.banner.url) == OK:
-			var response: Array = await http.request_completed
-			if response[0] == HTTPRequest.RESULT_SUCCESS and response[1] == 200:
-				_save_banner(path, response[3], game.banner.sha256)
-				banner_ready.emit(game.id)
-		http.queue_free()
+		var body := await _fetch(game.banner.url, 30.0)
+		if not body.is_empty():
+			_save_banner(path, body, game.banner.sha256)
+			banner_ready.emit(game.id)
 
 
 static func _save_banner(path: String, bytes: PackedByteArray, sha256: String) -> void:

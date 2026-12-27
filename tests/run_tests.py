@@ -69,12 +69,21 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         subprocess.run([sys.executable, "-B", ROOT / "tools/publish.py", "publish", game,
                         "--build-dir", build, "--local", site, "--base-url", base, "--notes", "Test"], check=True)
 
+    busy = {}
+
     class Handler(http.server.SimpleHTTPRequestHandler):
         def do_GET(self):
             if self.path == "/publish-v2":
                 publish("2.0.0")
                 self.send_response(204)
                 self.end_headers()
+            elif self.path.startswith("/busy"):  # like GitHub on a bad day: /busy2/ works on the third try
+                busy[self.path] = busy.get(self.path, 0) + 1
+                fails, self.path = int(self.path[5]), self.path[6:]
+                if busy[f"/busy{fails}{self.path}"] > fails:
+                    super().do_GET()
+                else:
+                    self.send_error(503)
             else:
                 super().do_GET()
 
@@ -106,9 +115,9 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     (site / "catalog.json").write_text(json.dumps(catalog))
     check_page(good)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    # The two halves don't share anything, so they run side by side.
+    # The parts don't share anything, so they run side by side.
     parts = []
-    for part in ("playtime", "updates"):
+    for part in ("playtime", "updates", "home"):
         (data / part).mkdir()
         parts.append(subprocess.Popen(
             [godot, "--headless", "--path", ROOT, "-s", "res://tests/launcher_test.gd", "--", f"--part={part}",

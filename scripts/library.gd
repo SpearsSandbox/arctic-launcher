@@ -7,7 +7,7 @@ extends RefCounted
 
 var local_games: Array = []
 var installed := {}
-var settings := {"godot_path": "", "projects_dir": ""}
+var settings := {"godot_path": "", "projects_dir": "", "sort": "last_played", "sort_reversed": false}
 var catalog := {}
 
 
