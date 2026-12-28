@@ -9,13 +9,13 @@
     "exe": "ArcticLauncher.exe",
     "sha256": "5ec4eec7f2021811a0b25863dedef13a0a551432e40373b1b9c60bf38de2c989",
     "size": 104614064,
-    "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/arctic-launcher-0.3.0/ArcticLauncher.exe"
+    "url": "https://github.com/SpearsSandbox/arctic-launcher/releases/download/arctic-launcher-0.3.0/ArcticLauncher.exe"
    },
    "linux": {
     "exe": "ArcticLauncher.AppImage",
     "sha256": "89bf6da8034feef1e1e2b59a127f6bad06d94e3b7c3fbcf819092532923751e1",
     "size": 28498424,
-    "url": "https://github.com/Subzeroshk/arctic-launcher/releases/download/arctic-launcher-0.3.0/ArcticLauncher.AppImage"
+    "url": "https://github.com/SpearsSandbox/arctic-launcher/releases/download/arctic-launcher-0.3.0/ArcticLauncher.AppImage"
    }
   },
   "published": "2026-12-27T04:44:15+00:00",
@@ -33,13 +33,13 @@
      "exe": "DawgFight.exe",
      "sha256": "9bad774980fcde3550f37acbe01b0e82bf2d50042971b4b1ccdb063fb349f454",
      "size": 37929269,
-     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/9bad774980fcde35/9bad774980fcde35.zip"
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/9bad774980fcde35/9bad774980fcde35.zip"
     },
     "linux": {
      "exe": "DawgFight.x86_64",
      "sha256": "ea1b6a154f3271bfbf918fda20212dc38924d1d44bad51fb45e9cd076badf842",
      "size": 30762993,
-     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/9bad774980fcde35/ea1b6a154f3271bf.zip"
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/9bad774980fcde35/ea1b6a154f3271bf.zip"
     }
    },
    "published": "2026-12-26T23:14:47+00:00",
@@ -48,7 +48,7 @@
    "about": "Dogs in fighter jets, over a cartoon city at golden hour. Every wave brings more bad dogs, and you're the good boy who has to clear the sky.\n\nPick a plane that suits you. The Greyhound outruns everything, the Pitbull hauls a jaw full of missiles, and the Terrier turns tighter than anyone in the yard. Take a wingman along, or go it alone.",
    "banner": {
     "sha256": "d48acbf4e97e6c7fca164f9f9198338f8ccb5fe4132995acc2470c29a51515b0",
-    "url": "https://raw.githubusercontent.com/Subzeroshk/arctic-launcher/catalog/banners/dawg-fight-d48acbf4e97e.jpg"
+    "url": "https://raw.githubusercontent.com/SpearsSandbox/arctic-launcher/catalog/banners/dawg-fight-d48acbf4e97e.jpg"
    },
    "updates": [
     {
@@ -73,13 +73,13 @@
      "exe": "DONOTFOLD.exe",
      "sha256": "ddba76e918cce76ab3a9446efd77ec30fd635b1adb9ad4fc2327ab1b6687f388",
      "size": 50908459,
-     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/ddba76e918cce76a/ddba76e918cce76a.zip"
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/ddba76e918cce76a/ddba76e918cce76a.zip"
     },
     "linux": {
      "exe": "DONOTFOLD.x86_64",
      "sha256": "9592f24729916b135639a7667d6dac47453954e5616b1a9604a9b561e721066e",
      "size": 43741111,
-     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/ddba76e918cce76a/9592f24729916b13.zip"
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/ddba76e918cce76a/9592f24729916b13.zip"
     }
    },
    "published": "2026-12-26T22:53:39+00:00",
@@ -88,7 +88,7 @@
    "about": "A letter from your sister came in March. You were late for something, so you put it in the back of your atlas to read after. It is August now.\n\nA short first-person puzzle about places made of paper. Fold floors and hallways along their creases to find the way through. There is only one rule: if two edges touch, you can walk across them.",
    "banner": {
     "sha256": "0aae064acd57772df4e07020bb0e62f8e458aa2cc40b58ddc217291fe2707861",
-    "url": "https://raw.githubusercontent.com/Subzeroshk/arctic-launcher/catalog/banners/do-not-fold-0aae064acd57.jpg"
+    "url": "https://raw.githubusercontent.com/SpearsSandbox/arctic-launcher/catalog/banners/do-not-fold-0aae064acd57.jpg"
    }
   },
   {
@@ -101,13 +101,13 @@
      "exe": "FinePrint.exe",
      "sha256": "b6923d90c91bd25baefdbb9af6f7a02dc9f94a81a614aa82909116910a611a5a",
      "size": 79153234,
-     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/b6923d90c91bd25b/b6923d90c91bd25b.zip"
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/b6923d90c91bd25b/b6923d90c91bd25b.zip"
     },
     "linux": {
      "exe": "FinePrint.x86_64",
      "sha256": "7a2be0e4341e0234b657a1599b13fb8424066d535c786228eebac1b7e977160f",
      "size": 71906907,
-     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/b6923d90c91bd25b/7a2be0e4341e0234.zip"
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/b6923d90c91bd25b/7a2be0e4341e0234.zip"
     }
    },
    "published": "2026-12-27T06:15:01+00:00",
@@ -116,7 +116,7 @@
    "about": "Welcome to The Gilded Goose, a grand casino that isn't on any map. Chip, its grinning host, would love to help you win. He only asks for a signature.\n\nA roguelite casino in 1920s ink. Climb floor by floor on slots, blackjack, roulette and craps, and hit each floor's target before your games run out. Chip's contracts can make you rich, but every one has a catch. Read the fine print.",
    "banner": {
     "sha256": "1bd709a14f66e2234802638f73941cbb950c2627ae032a7d4502f830559a2dee",
-    "url": "https://raw.githubusercontent.com/Subzeroshk/arctic-launcher/catalog/banners/fine-print-1bd709a14f66.jpg"
+    "url": "https://raw.githubusercontent.com/SpearsSandbox/arctic-launcher/catalog/banners/fine-print-1bd709a14f66.jpg"
    },
    "updates": [
     {
@@ -141,13 +141,13 @@
      "exe": "PointBreak.exe",
      "sha256": "f670f3562a8c8fb6d20f0a55e7cf2d8dcff72a4a15bad94eb12e58c01d952344",
      "size": 430434430,
-     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/f670f3562a8c8fb6/f670f3562a8c8fb6.zip"
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/f670f3562a8c8fb6/f670f3562a8c8fb6.zip"
     },
     "linux": {
      "exe": "PointBreak.x86_64",
      "sha256": "54024a4acee6e1c9b378118ade79d2c2b3a113a6f1b4a97e95db0323ce759d38",
      "size": 423278888,
-     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/f670f3562a8c8fb6/54024a4acee6e1c9.zip"
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/f670f3562a8c8fb6/54024a4acee6e1c9.zip"
     }
    },
    "published": "2026-12-27T00:16:29+00:00",
@@ -163,7 +163,7 @@
    "about": "You wake up in Continuity Cell 7A. You don't remember how you got here, and a calm voice would like you to stay in your cell.\n\nA first-person action and puzzle game set in the spotless halls of Effigen, a company selling a way to outlive the end of the world. Sneak past the Wardens or charge up your pistol, run power to dead machines, drain flooded rooms, and find out what was done to you. The first two chapters are playable.",
    "banner": {
     "sha256": "f1906f14f9c5050e374e4a8c856764f4e98116db2e2304a87008b94c1fe6e156",
-    "url": "https://raw.githubusercontent.com/Subzeroshk/arctic-launcher/catalog/banners/point-break-f1906f14f9c5.jpg"
+    "url": "https://raw.githubusercontent.com/SpearsSandbox/arctic-launcher/catalog/banners/point-break-f1906f14f9c5.jpg"
    }
   },
   {
@@ -176,13 +176,13 @@
      "exe": "SparksSparkles.exe",
      "sha256": "d665189610ee28fc4aff007e58bdfd1fdad5eb6883a987ed03e0f42b4d7eeed1",
      "size": 45081633,
-     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/d665189610ee28fc/d665189610ee28fc.zip"
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/d665189610ee28fc/d665189610ee28fc.zip"
     },
     "linux": {
      "exe": "SparksSparkles.x86_64",
      "sha256": "0ad41ff00e3ce4c1a207194aaddde5df64734e8c040958674cb315048a4b1b37",
      "size": 37952601,
-     "url": "https://github.com/Subzeroshk/arctic-files/releases/download/d665189610ee28fc/0ad41ff00e3ce4c1.zip"
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/d665189610ee28fc/0ad41ff00e3ce4c1.zip"
     }
    },
    "published": "2026-12-26T22:53:45+00:00",
@@ -191,7 +191,7 @@
    "about": "It's the 4th of July, and every weapon is a firework. Nobody gets hurt. You burst into confetti, and you come right back for more. Matches start at sunset and run until the sky is full of stars.\n\nTake on the bots across three maps and four modes. Steal the ribs off the other team's grill, push the wagon to the launch pad, or tape a rocket to a lawn chair and see where it takes you.",
    "banner": {
     "sha256": "666487db60f5eac400f068a436b7d52375b84d0c630f7983e22cb7f131961926",
-    "url": "https://raw.githubusercontent.com/Subzeroshk/arctic-launcher/catalog/banners/sparks-sparkles-666487db60f5.jpg"
+    "url": "https://raw.githubusercontent.com/SpearsSandbox/arctic-launcher/catalog/banners/sparks-sparkles-666487db60f5.jpg"
    }
   }
  ]
