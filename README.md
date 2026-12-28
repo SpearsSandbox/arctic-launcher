@@ -6,9 +6,9 @@ Installs, updates and launches my games, and tracks playtime. For Windows and Li
 
 ## Download
 
-- **Windows:** [ArcticLauncher.exe](https://github.com/Subzeroshk/arctic-launcher/releases/latest/download/ArcticLauncher.exe).
+- **Windows:** [ArcticLauncher.exe](https://github.com/SpearsSandbox/arctic-launcher/releases/latest/download/ArcticLauncher.exe).
   Windows may say it doesn't recognise the app, because it isn't signed. Choose More info, then Run anyway.
-- **Linux:** [ArcticLauncher.AppImage](https://github.com/Subzeroshk/arctic-launcher/releases/latest/download/ArcticLauncher.AppImage).
+- **Linux:** [ArcticLauncher.AppImage](https://github.com/SpearsSandbox/arctic-launcher/releases/latest/download/ArcticLauncher.AppImage).
   Allow it to run as a program first (file properties, or `chmod +x`).
 
 It's a single file. Put it in a folder of its own that you can write to, like one in Documents, so it can update itself.
@@ -43,14 +43,14 @@ Push to `main` and the page updates. It doesn't need a new version.
 
 1. `python tools/publish.py setup "C:/path/to/Game"`, then commit what it added.
 2. Put the game in its own GitHub repo. It can be private.
-3. Add a secret named `HUB_TOKEN` to that repo: a fine-grained token limited to the `arctic-launcher` and
+3. Add a secret named `HUB_TOKEN` to that repo: a fine-grained token owned by `SpearsSandbox`, limited to the `arctic-launcher` and
    `arctic-files` repos, with read and write access to Contents. The same token works for every game.
 
 To release from your own computer instead, run `python tools/publish.py publish "C:/path/to/Game"`.
 
 ## How it fits together
 
-- This repo holds the launcher and its [releases](https://github.com/Subzeroshk/arctic-launcher/releases). Games' files are
+- This repo holds the launcher and its [releases](https://github.com/SpearsSandbox/arctic-launcher/releases). Games' files are
   kept apart from it, in the repo named by `files_repo` in `launcher_config.json`.
 - The list the launcher reads is `catalog.json` on the `catalog` branch. To take a game off the list, remove its entry there.
 - `tools/publish.py` does the building and releasing, both on GitHub and on your computer. Building needs Godot 4.8 and
