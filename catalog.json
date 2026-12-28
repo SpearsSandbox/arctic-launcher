@@ -66,30 +66,42 @@
   {
    "id": "do-not-fold",
    "name": "DO NOT FOLD",
-   "version": "0.1.0",
-   "notes": "First release on Arctic Launcher.",
+   "version": "0.2.0",
+   "notes": "Letters one to four. The game now opens in Theo's room, with eight letters from his sister Mary in the desk drawer, and the first four can be played in order: 31 rooms, with new places, new ways to fold, and new music. Progress from 0.1.0 starts over, but your settings are kept.",
    "builds": {
     "windows": {
      "exe": "DONOTFOLD.exe",
-     "sha256": "ddba76e918cce76ab3a9446efd77ec30fd635b1adb9ad4fc2327ab1b6687f388",
-     "size": 50908459,
-     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/ddba76e918cce76a/ddba76e918cce76a.zip"
+     "sha256": "e1664277e55be0d0b03ac6f0acdfc403990f98e6d92f1d5c1b2d2e98cbd4338a",
+     "size": 60120597,
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/e1664277e55be0d0/e1664277e55be0d0.zip"
     },
     "linux": {
      "exe": "DONOTFOLD.x86_64",
-     "sha256": "9592f24729916b135639a7667d6dac47453954e5616b1a9604a9b561e721066e",
-     "size": 43741111,
-     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/ddba76e918cce76a/9592f24729916b13.zip"
+     "sha256": "2e86bc709b9f563f03efbb95bbbd093c0a9bf6d1ccc2871b1f2618ddaa0e055a",
+     "size": 53003323,
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/e1664277e55be0d0/2e86bc709b9f563f.zip"
     }
    },
-   "published": "2026-12-26T22:53:39+00:00",
+   "published": "2026-12-28T23:45:07+00:00",
    "description": "Eight letters from your sister. A liminal folding puzzle.",
    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><rect width=\"128\" height=\"128\" rx=\"14\" fill=\"#efe4cc\"/><path d=\"M18 30h92v68H18z\" fill=\"#fff8e8\" stroke=\"#3a2440\" stroke-width=\"5\"/><path d=\"M18 30l46 40 46-40\" fill=\"#ff6f61\" stroke=\"#3a2440\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M64 70v28\" stroke=\"#3a2440\" stroke-width=\"4\" stroke-dasharray=\"7 5\"/></svg>\n",
    "about": "There are eight letters from your sister in your desk drawer. You have opened seven of them. Tonight you read them again, in order.\n\nA first-person puzzle story about places made of paper. Walk back into the motel you grew up in, the house down the road, the public pool and the kindergarten, and fold them along their creases to find the way through. There is only one rule: if two edges touch, you can walk across them.\n\nLetters one to four. Deals with family violence and the death of a child, never shown.",
    "banner": {
     "sha256": "0aae064acd57772df4e07020bb0e62f8e458aa2cc40b58ddc217291fe2707861",
     "url": "https://raw.githubusercontent.com/SpearsSandbox/arctic-launcher/catalog/banners/do-not-fold-0aae064acd57.jpg"
-   }
+   },
+   "updates": [
+    {
+     "version": "0.2.0",
+     "notes": "Letters one to four. The game now opens in Theo's room, with eight letters from his sister Mary in the desk drawer, and the first four can be played in order: 31 rooms, with new places, new ways to fold, and new music. Progress from 0.1.0 starts over, but your settings are kept.",
+     "published": "2026-12-28T23:45:07+00:00"
+    },
+    {
+     "version": "0.1.0",
+     "notes": "First release on Arctic Launcher.",
+     "published": "2026-12-26T22:53:39+00:00"
+    }
+   ]
   },
   {
    "id": "fine-print",
