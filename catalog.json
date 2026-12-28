@@ -83,9 +83,9 @@
     }
    },
    "published": "2026-12-26T22:53:39+00:00",
-   "description": "A letter from Marit. A short, liminal folding puzzle.",
+   "description": "Eight letters from your sister. A liminal folding puzzle.",
    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><rect width=\"128\" height=\"128\" rx=\"14\" fill=\"#efe4cc\"/><path d=\"M18 30h92v68H18z\" fill=\"#fff8e8\" stroke=\"#3a2440\" stroke-width=\"5\"/><path d=\"M18 30l46 40 46-40\" fill=\"#ff6f61\" stroke=\"#3a2440\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M64 70v28\" stroke=\"#3a2440\" stroke-width=\"4\" stroke-dasharray=\"7 5\"/></svg>\n",
-   "about": "A letter from your sister came in March. You were late for something, so you put it in the back of your atlas to read after. It is August now.\n\nA short first-person puzzle about places made of paper. Fold floors and hallways along their creases to find the way through. There is only one rule: if two edges touch, you can walk across them.",
+   "about": "There are eight letters from your sister in your desk drawer. You have opened seven of them. Tonight you read them again, in order.\n\nA first-person puzzle story about places made of paper. Walk back into the motel you grew up in, the house down the road, the public pool and the kindergarten, and fold them along their creases to find the way through. There is only one rule: if two edges touch, you can walk across them.\n\nLetters one to four. Deals with family violence and the death of a child, never shown.",
    "banner": {
     "sha256": "0aae064acd57772df4e07020bb0e62f8e458aa2cc40b58ddc217291fe2707861",
     "url": "https://raw.githubusercontent.com/SpearsSandbox/arctic-launcher/catalog/banners/do-not-fold-0aae064acd57.jpg"
