@@ -161,37 +161,42 @@
   {
    "id": "point-break",
    "name": "Point Break",
-   "version": "2.6",
-   "notes": "First release on Arctic Launcher. Version 2.6 has new water, effects, Warden armour and animation.",
+   "version": "2.7",
+   "notes": "Smoother loading. The game no longer freezes while it loads a level. The game now opens with the 2J Games logo, then a Made in Godot screen, while it loads.",
    "builds": {
     "windows": {
      "exe": "PointBreak.exe",
-     "sha256": "f670f3562a8c8fb6d20f0a55e7cf2d8dcff72a4a15bad94eb12e58c01d952344",
-     "size": 430434430,
-     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/f670f3562a8c8fb6/f670f3562a8c8fb6.zip"
+     "sha256": "dc75e5e503fca7d5e40d4fd5879d6b0a322a74d655caba4fea840807ed94a5c9",
+     "size": 430748847,
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/dc75e5e503fca7d5/dc75e5e503fca7d5.zip"
     },
     "linux": {
      "exe": "PointBreak.x86_64",
-     "sha256": "54024a4acee6e1c9b378118ade79d2c2b3a113a6f1b4a97e95db0323ce759d38",
-     "size": 423278888,
-     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/f670f3562a8c8fb6/54024a4acee6e1c9.zip"
+     "sha256": "b28c5a5f76a994c6c1d2759fd25f41c2654367d82fe0ecf6810e6384eac1d335",
+     "size": 423591681,
+     "url": "https://github.com/SpearsSandbox/arctic-files/releases/download/dc75e5e503fca7d5/b28c5a5f76a994c6.zip"
     }
    },
-   "published": "2026-12-27T00:16:29+00:00",
-   "updates": [
-    {
-     "version": "2.6",
-     "notes": "First release on Arctic Launcher. Version 2.6 has new water, effects, Warden armour and animation.",
-     "published": "2026-12-27T00:16:29+00:00"
-    }
-   ],
+   "published": "2026-12-29T01:17:00+00:00",
    "description": "",
    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\" viewBox=\"0 0 128 128\">\n<defs>\n<linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#17506a\"/><stop offset=\"1\" stop-color=\"#0a1c2c\"/></linearGradient>\n<linearGradient id=\"shell\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c3d2e0\"/><stop offset=\"1\" stop-color=\"#7189a0\"/></linearGradient>\n<linearGradient id=\"visor\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6af4ff\"/><stop offset=\"1\" stop-color=\"#0fb0d8\"/></linearGradient>\n</defs>\n<rect width=\"128\" height=\"128\" rx=\"14\" fill=\"url(#bg)\"/>\n<path d=\"M34 128V104H94V128Z\" fill=\"#071420\"/>\n<path d=\"M13 56H26V86H13ZM102 56H115V86H102Z\" fill=\"#34506a\"/>\n<path d=\"M64 12C36 12 19 31 19 60V86L38 113H90L109 86V60C109 31 92 12 64 12Z\" fill=\"url(#shell)\"/>\n<path d=\"M64 12C92 12 109 31 109 60V86L90 113H76C90 98 95 80 93 56C91 36 80 19 64 12Z\" fill=\"#4f667d\"/>\n<path d=\"M44 113L49 97H79L84 113Z\" fill=\"#0b1f2e\"/>\n<path d=\"M19 50C46 42 82 42 109 50V76C98 87 85 90 64 90C43 90 30 87 19 76Z\" fill=\"#0b1f2e\"/>\n<path d=\"M25 54.500C49 48 79 48 103 54.500V73.500C94 81 82 84 64 84C46 84 34 81 25 73.500Z\" fill=\"url(#visor)\"/>\n<g fill=\"#0b1f2e\">\n<path d=\"M79 65L73 47L78 34L71 16L84 33L80 47L83 62Z\"/>\n<path d=\"M79 63L92 58L105 60V64L92 62L82 68Z\"/>\n<path d=\"M82 64L89 76L87 88L95 104L80 88L83 77L77 67Z\"/>\n<path d=\"M80 68L64 72L55 86H49L60 69L78 62Z\"/>\n<path d=\"M78 67L58 62L44 66L23 60V56L44 61.500L58 57L80 62Z\"/>\n</g>\n<path d=\"M80 47L83.500 61.500L98 65L83.500 68.500L80 83L76.500 68.500L62 65L76.500 61.500Z\" fill=\"#ffffff\"/>\n</svg>\n",
    "about": "You wake up in Continuity Cell 7A. You don't remember how you got here, and a calm voice would like you to stay in your cell.\n\nA first-person action and puzzle game set in the spotless halls of Effigen, a company selling a way to outlive the end of the world. Sneak past the Wardens or charge up your pistol, run power to dead machines, drain flooded rooms, and find out what was done to you. The first two chapters are playable.",
    "banner": {
     "sha256": "f1906f14f9c5050e374e4a8c856764f4e98116db2e2304a87008b94c1fe6e156",
     "url": "https://raw.githubusercontent.com/SpearsSandbox/arctic-launcher/catalog/banners/point-break-f1906f14f9c5.jpg"
-   }
+   },
+   "updates": [
+    {
+     "version": "2.7",
+     "notes": "Smoother loading. The game no longer freezes while it loads a level. The game now opens with the 2J Games logo, then a Made in Godot screen, while it loads.",
+     "published": "2026-12-29T01:17:00+00:00"
+    },
+    {
+     "version": "2.6",
+     "notes": "First release on Arctic Launcher. Version 2.6 has new water, effects, Warden armour and animation.",
+     "published": "2026-12-27T00:16:29+00:00"
+    }
+   ]
   },
   {
    "id": "sparks-sparkles",
